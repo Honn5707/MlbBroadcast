@@ -13,6 +13,9 @@ import java.time.Duration;
 @Getter@Setter
 public class DefaultProperties {
 
+    //MLB Stats API base URL. 프로필별 설정 (main: 실 API / sim: 시뮬레이터)
+    private String mlbApiUrl;
+
     private final CurrentPlay currentPlay = new CurrentPlay();
     private final PlayInfo playInfo = new PlayInfo();
     private final TeamProperties teamProperties = new TeamProperties();

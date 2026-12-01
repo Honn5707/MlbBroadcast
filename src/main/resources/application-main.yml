@@ -1,0 +1,14 @@
+#MainProfile: 배포 및 서비스 운영
+#MySQL/Redis는 docker compose 서비스(mysql, redis)로 함께 기동. 호스트명은 compose 서비스명
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/mlbbroadcast
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+default-properties:
+  mlb-api-url: https://statsapi.mlb.com/api

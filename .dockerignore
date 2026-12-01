@@ -1,0 +1,22 @@
+# 빌드 산출물 / IDE
+build/
+.gradle/
+.idea/
+*.iml
+out/
+bin/
+
+# 시크릿: 이미지에 포함되지 않도록 제외 (런타임에 env_file로 주입)
+.env
+*.env
+.env.*
+src/main/resources/application-local.yml
+
+# 기타
+# 가상 MLB API는 별도 프로젝트/이미지 (운영 앱 이미지에 포함하지 않음)
+statsapi-sim/
+.git/
+postman/
+.postman/
+HELP.md
+README.md

@@ -1,0 +1,14 @@
+#SimProfile: 로컬 서버에서 시뮬레이터(가상 API) 응답을 받기 위한 프로필
+#MySQL(mysql-sim), Redis(redis-sim), 가상 API(statsapi-sim) 모두 sim 전용 compose 서비스 -> 서비스 이름으로 접근
+spring:
+  datasource:
+    url: jdbc:mysql://mysql-sim:3306/simmlbbroadcast
+    username: sim
+    password: sim
+  data:
+    redis:
+      host: redis-sim
+      port: 6379
+
+default-properties:
+  mlb-api-url: http://statsapi-sim:9000/statsapi-sim/api

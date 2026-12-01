@@ -1,0 +1,22 @@
+server:
+  port: 9000
+  servlet:
+    context-path: /statsapi-sim
+
+spring:
+  application:
+    name: statsapi-sim
+
+#헬스 엔드포인트: GET /statsapi-sim/actuator/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+#고정 데이터(팀/로스터/시즌 스탯) 중계 대상: 실제 MLB Stats API
+sim:
+  upstream:
+    base-url: ${SIM_UPSTREAM_BASE_URL:https://statsapi.mlb.com/api}
+    connect-timeout: 5s
+    read-timeout: 30s

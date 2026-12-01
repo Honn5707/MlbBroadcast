@@ -1,0 +1,57 @@
+[16:11:00] sim 스택 재생성: 06-normal-final-default5m-pitch3 force=RANDOM seed=42 pitch=3s delay=3m statusCheck=5m
+[16:11:14] 가상 서버: gamePk=990001, 시작=2026-11-30T07:14:04.352094796Z, 종료 예정=2026-11-30T07:27:28.352094796Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
+[16:11:30] PASS [1] 일정 조회로 경기 등록: matchId=1, status=SCHEDULED, 시작=2026-11-30T07:14:04+00:00, 홈=121, 원정=143
+[16:11:30] PASS [ws] 웹소켓 구독 연결: CONNECTED + SUBSCRIBE
+[16:11:30] PASS [4] Authorization 없이 /api/bets -> 401: 401 {'errorCode': 'AUTHENTICATION_REQUIRED', 'message': '로그인이 필요합니다'}
+[16:11:30] PASS [4] 베팅 sim-1 HOME 3000: 기대=OK, 실제=OK
+[16:11:30] PASS [4] 베팅 응답 잔액 sim-1: 기대=7000, 실제=7000
+[16:11:30] PASS [4] 베팅 sim-2 VISIT 5000: 기대=OK, 실제=OK
+[16:11:30] PASS [4] 베팅 응답 잔액 sim-2: 기대=5000, 실제=5000
+[16:11:30] PASS [4] 베팅 sim-3 HOME 1000: 기대=OK, 실제=OK
+[16:11:30] PASS [4] 베팅 응답 잔액 sim-3: 기대=4000, 실제=4000
+[16:11:30] PASS [4] 베팅 sim-4 VISIT 2500: 기대=OK, 실제=OK
+[16:11:30] PASS [4] 베팅 응답 잔액 sim-4: 기대=500, 실제=500
+[16:11:30] PASS [4] 베팅 sim-5 HOME 1000: 기대=(400, 'LACK_COIN'), 실제=(400, 'LACK_COIN')
+[16:11:30] PASS [4] 베팅 sim-6 HOME 10000: 기대=OK, 실제=OK
+[16:11:30] PASS [4] 베팅 응답 잔액 sim-6: 기대=10000, 실제=10000
+[16:11:30] PASS [4] 베팅 sim-6 HOME 200: 기대=(409, 'BET_ALREADY_PLACED'), 실제=(409, 'BET_ALREADY_PLACED')
+[16:11:30] PASS [4] 베팅 sim-7 VISIT 100: 기대=OK, 실제=OK
+[16:11:30] PASS [4] 베팅 응답 잔액 sim-7: 기대=900, 실제=900
+[16:11:30] PASS [4] 베팅 sim-8 HOME 50: 기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')
+[16:11:30] PASS [4] 베팅 sim-8 HOME 10001: 기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')
+[16:14:06] PASS [4] 시작 직후·LIVE 감지 전 베팅 거절: 기대=(409, 'BET_CLOSED'), 실제=(409, 'BET_CLOSED'), 요청 시 DB 상태=SCHEDULED
+[16:14:11] PASS [1] 시작 시각 이후 LIVE 전환: 시작 후 7.3초에 감지 (상태 폴링 60초 + 여유 15초 이내)
+[16:32:35] PASS [3] DB 최종 점수 = 가상 서버 최종 점수: DB=0:3 VISIT, 가상 서버=0:3 VISIT
+[16:32:35] PASS [3] 설계 5장 시드 표(독립 기대값): 기대=VISIT 0:3, DB=VISIT 0:3
+[16:32:35] PASS [2] 설계 5장 시드 표 타석 수: 기대=67, 가상 서버=67
+[16:32:36] PASS [2] 저장 타석 수 = 가상 서버 타석 수: DB=67, 가상 서버=67
+[16:32:36] PASS [2] 타석 index 누락/중복 없음: 누락=[], 중복=0
+[16:32:36] PASS [2] 저장 투구 수 = 타석 수 x 4: DB=268, 기대=268
+[16:32:36] PASS [3] bet_settlement (배율 4자리 버림 정수 비교): DB=[['VISIT', '1.6981', '7600', '21600']], 기대 odds=1.6981(정수 16981) w=7600 t=21600
+[16:32:36] PASS [3] Bet 상태 sim-1: 기대=LOST, 실제=LOST
+[16:32:36] PASS [3] Bet 상태 sim-2: 기대=WON, 실제=WON
+[16:32:36] PASS [3] Bet 상태 sim-3: 기대=LOST, 실제=LOST
+[16:32:36] PASS [3] Bet 상태 sim-4: 기대=WON, 실제=WON
+[16:32:36] PASS [3] Bet 상태 sim-6: 기대=LOST, 실제=LOST
+[16:32:36] PASS [3] Bet 상태 sim-7: 기대=WON, 실제=WON
+[16:32:36] PASS [3] coin_transaction sim-1: PLACED=[-3000], REWARD=[](기대 0), REFUND=[](기대 0)
+[16:32:36] PASS [3] coin_transaction sim-2: PLACED=[-5000], REWARD=[8490](기대 8490), REFUND=[](기대 0)
+[16:32:36] PASS [3] coin_transaction sim-3: PLACED=[-1000], REWARD=[](기대 0), REFUND=[](기대 0)
+[16:32:36] PASS [3] coin_transaction sim-4: PLACED=[-2500], REWARD=[4245](기대 4245), REFUND=[](기대 0)
+[16:32:36] PASS [3] coin_transaction sim-6: PLACED=[-10000], REWARD=[](기대 0), REFUND=[](기대 0)
+[16:32:36] PASS [3] coin_transaction sim-7: PLACED=[-100], REWARD=[169](기대 169), REFUND=[](기대 0)
+[16:32:36] PASS [3] 최종 잔액 sim-1: 기대=7000, DB=7000
+[16:32:36] PASS [3] 최종 잔액 sim-2: 기대=13490, DB=13490
+[16:32:36] PASS [3] 최종 잔액 sim-3: 기대=4000, DB=4000
+[16:32:36] PASS [3] 최종 잔액 sim-4: 기대=4745, DB=4745
+[16:32:36] PASS [3] 최종 잔액 sim-5: 기대=500, DB=500
+[16:32:36] PASS [3] 최종 잔액 sim-6: 기대=10000, DB=10000
+[16:32:36] PASS [3] 최종 잔액 sim-7: 기대=1069, DB=1069
+[16:32:36] PASS [3] 최종 잔액 sim-8: 기대=10000, DB=10000
+[16:32:36] PASS [3] 최종 잔액 sim-9: 기대=10000, DB=10000
+[16:32:36] PASS [4] 불변식: 회원 잔액 = coin_transaction 합계: 위반=[]
+[16:32:36] PASS [4] 불변식: 종료 경기에 PENDING 0건: PENDING=0
+[16:32:36] PASS [4] 불변식: Bet마다 BET_PLACED 1건: 위반=[]
+[16:32:36] PASS [4] 불변식: WON이면 BET_REWARD 1건: 위반=[]
+[16:32:36] 웹소켓: 메시지 44건, 전송된 타석 36/67
+[16:32:37] 결과: PASS (53/53) -> /Users/llsshh5707/IdeaProjects/MlbBroadcast/statsapi-sim/e2e/results/06-normal-final-default5m-pitch3.json

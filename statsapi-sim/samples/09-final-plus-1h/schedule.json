@@ -1,0 +1,94 @@
+{
+  "copyright" : "Copyright 2026 MLB Advanced Media, L.P.  Use of any content on this page acknowledges agreement to the terms posted here http://gdx.mlb.com/components/copyright.txt",
+  "totalItems" : 1,
+  "totalEvents" : 0,
+  "totalGames" : 1,
+  "totalGamesInProgress" : 0,
+  "dates" : [ {
+    "date" : "2026-12-01",
+    "totalItems" : 1,
+    "totalEvents" : 0,
+    "totalGames" : 1,
+    "totalGamesInProgress" : 0,
+    "games" : [ {
+      "gamePk" : 990001,
+      "gameGuid" : "a5a52415-07fc-3ef8-805e-d7349139701a",
+      "link" : "/api/v1.1/game/990001/feed/live",
+      "gameType" : "R",
+      "season" : "2026",
+      "gameDate" : "2026-12-01T00:05:00Z",
+      "officialDate" : "2026-12-01",
+      "status" : {
+        "abstractGameState" : "Final",
+        "codedGameState" : "F",
+        "detailedState" : "Final",
+        "statusCode" : "F",
+        "startTimeTBD" : false,
+        "abstractGameCode" : "F"
+      },
+      "teams" : {
+        "away" : {
+          "team" : {
+            "id" : 143,
+            "name" : "Philadelphia Phillies",
+            "link" : "/api/v1/teams/143"
+          },
+          "leagueRecord" : {
+            "wins" : 86,
+            "losses" : 70,
+            "ties" : 0,
+            "pct" : ".551"
+          },
+          "score" : 3,
+          "isWinner" : true,
+          "splitSquad" : false,
+          "seriesNumber" : 50
+        },
+        "home" : {
+          "team" : {
+            "id" : 121,
+            "name" : "New York Mets",
+            "link" : "/api/v1/teams/121"
+          },
+          "leagueRecord" : {
+            "wins" : 71,
+            "losses" : 85,
+            "ties" : 0,
+            "pct" : ".455"
+          },
+          "score" : 0,
+          "isWinner" : false,
+          "splitSquad" : false,
+          "seriesNumber" : 50
+        }
+      },
+      "venue" : {
+        "id" : 3289,
+        "name" : "Citi Field",
+        "link" : "/api/v1/venues/3289"
+      },
+      "content" : {
+        "link" : "/api/v1/game/990001/content"
+      },
+      "isTie" : false,
+      "gameNumber" : 1,
+      "publicFacing" : true,
+      "doubleHeader" : "N",
+      "gamedayType" : "P",
+      "tiebreaker" : "N",
+      "calendarEventID" : "14-990001-2026-12-01",
+      "seasonDisplay" : "2026",
+      "dayNight" : "night",
+      "scheduledInnings" : 9,
+      "reverseHomeAwayStatus" : false,
+      "inningBreakLength" : 120,
+      "gamesInSeries" : 4,
+      "seriesGameNumber" : 4,
+      "seriesDescription" : "Regular Season",
+      "recordSource" : "S",
+      "ifNecessary" : "N",
+      "ifNecessaryDescription" : "Normal Game"
+    } ],
+    "events" : [ ]
+  } ]
+}

@@ -1,0 +1,140 @@
+{
+  "copyright" : "Copyright 2026 MLB Advanced Media, L.P.  Use of any content on this page acknowledges agreement to the terms posted here http://gdx.mlb.com/components/copyright.txt",
+  "allPlays" : [ {
+    "result" : {
+      "type" : "atBat",
+      "rbi" : 0,
+      "awayScore" : 0,
+      "homeScore" : 0,
+      "isOut" : false
+    },
+    "about" : {
+      "atBatIndex" : 0,
+      "halfInning" : "top",
+      "isTopInning" : true,
+      "inning" : 1,
+      "startTime" : "2026-12-01T00:05:00.000Z",
+      "endTime" : "2026-12-01T00:05:00.000Z",
+      "isComplete" : false,
+      "isScoringPlay" : false,
+      "hasReview" : false,
+      "hasOut" : false,
+      "captivatingIndex" : 0
+    },
+    "count" : {
+      "balls" : 0,
+      "strikes" : 0,
+      "outs" : 0
+    },
+    "matchup" : {
+      "batter" : {
+        "id" : 656941,
+        "fullName" : "1",
+        "link" : "/api/v1/people/656941",
+        "nameSlug" : "1-656941"
+      },
+      "batSide" : {
+        "code" : "L",
+        "description" : "Left"
+      },
+      "pitcher" : {
+        "id" : 804636,
+        "fullName" : "20",
+        "link" : "/api/v1/people/804636",
+        "nameSlug" : "20-804636"
+      },
+      "pitchHand" : {
+        "code" : "R",
+        "description" : "Right"
+      },
+      "batterHotColdZones" : [ ],
+      "pitcherHotColdZones" : [ ],
+      "splits" : {
+        "batter" : "vs_RHP",
+        "pitcher" : "vs_LHB",
+        "menOnBase" : "Empty"
+      }
+    },
+    "pitchIndex" : [ ],
+    "actionIndex" : [ ],
+    "runnerIndex" : [ ],
+    "runners" : [ ],
+    "playEvents" : [ ],
+    "playEndTime" : "2026-12-01T00:05:00.000Z",
+    "atBatIndex" : 0
+  } ],
+  "currentPlay" : {
+    "result" : {
+      "type" : "atBat",
+      "rbi" : 0,
+      "awayScore" : 0,
+      "homeScore" : 0,
+      "isOut" : false
+    },
+    "about" : {
+      "atBatIndex" : 0,
+      "halfInning" : "top",
+      "isTopInning" : true,
+      "inning" : 1,
+      "startTime" : "2026-12-01T00:05:00.000Z",
+      "endTime" : "2026-12-01T00:05:00.000Z",
+      "isComplete" : false,
+      "isScoringPlay" : false,
+      "hasReview" : false,
+      "hasOut" : false,
+      "captivatingIndex" : 0
+    },
+    "count" : {
+      "balls" : 0,
+      "strikes" : 0,
+      "outs" : 0
+    },
+    "matchup" : {
+      "batter" : {
+        "id" : 656941,
+        "fullName" : "1",
+        "link" : "/api/v1/people/656941",
+        "nameSlug" : "1-656941"
+      },
+      "batSide" : {
+        "code" : "L",
+        "description" : "Left"
+      },
+      "pitcher" : {
+        "id" : 804636,
+        "fullName" : "20",
+        "link" : "/api/v1/people/804636",
+        "nameSlug" : "20-804636"
+      },
+      "pitchHand" : {
+        "code" : "R",
+        "description" : "Right"
+      },
+      "batterHotColdZones" : [ ],
+      "pitcherHotColdZones" : [ ],
+      "splits" : {
+        "batter" : "vs_RHP",
+        "pitcher" : "vs_LHB",
+        "menOnBase" : "Empty"
+      }
+    },
+    "pitchIndex" : [ ],
+    "actionIndex" : [ ],
+    "runnerIndex" : [ ],
+    "runners" : [ ],
+    "playEvents" : [ ],
+    "playEndTime" : "2026-12-01T00:05:00.000Z",
+    "atBatIndex" : 0
+  },
+  "scoringPlays" : [ ],
+  "playsByInning" : [ {
+    "startIndex" : 0,
+    "endIndex" : 0,
+    "top" : [ 0 ],
+    "bottom" : [ ],
+    "hits" : {
+      "away" : [ ],
+      "home" : [ ]
+    }
+  } ]
+}

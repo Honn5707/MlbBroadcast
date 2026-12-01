@@ -1,0 +1,140 @@
+{
+  "copyright" : "Copyright 2026 MLB Advanced Media, L.P.  Use of any content on this page acknowledges agreement to the terms posted here http://gdx.mlb.com/components/copyright.txt",
+  "currentInning" : 1,
+  "currentInningOrdinal" : "1st",
+  "inningState" : "Top",
+  "inningHalf" : "Top",
+  "isTopInning" : true,
+  "scheduledInnings" : 9,
+  "innings" : [ ],
+  "teams" : {
+    "home" : {
+      "runs" : 0,
+      "hits" : 0,
+      "errors" : 0,
+      "leftOnBase" : 0,
+      "isWinner" : false
+    },
+    "away" : {
+      "runs" : 0,
+      "hits" : 0,
+      "errors" : 0,
+      "leftOnBase" : 0,
+      "isWinner" : false
+    }
+  },
+  "defense" : {
+    "pitcher" : {
+      "id" : 804636,
+      "fullName" : "20",
+      "link" : "/api/v1/people/804636",
+      "nameSlug" : "20-804636"
+    },
+    "catcher" : {
+      "id" : 682626,
+      "fullName" : "17",
+      "link" : "/api/v1/people/682626",
+      "nameSlug" : "17-682626"
+    },
+    "first" : {
+      "id" : 668901,
+      "fullName" : "14",
+      "link" : "/api/v1/people/668901",
+      "nameSlug" : "14-668901"
+    },
+    "second" : {
+      "id" : 543760,
+      "fullName" : "16",
+      "link" : "/api/v1/people/543760",
+      "nameSlug" : "16-543760"
+    },
+    "third" : {
+      "id" : 666182,
+      "fullName" : "13",
+      "link" : "/api/v1/people/666182",
+      "nameSlug" : "13-666182"
+    },
+    "shortstop" : {
+      "id" : 596019,
+      "fullName" : "11",
+      "link" : "/api/v1/people/596019",
+      "nameSlug" : "11-596019"
+    },
+    "left" : {
+      "id" : 665742,
+      "fullName" : "12",
+      "link" : "/api/v1/people/665742",
+      "nameSlug" : "12-665742"
+    },
+    "center" : {
+      "id" : 805999,
+      "fullName" : "18",
+      "link" : "/api/v1/people/805999",
+      "nameSlug" : "18-805999"
+    },
+    "right" : {
+      "id" : 701807,
+      "fullName" : "15",
+      "link" : "/api/v1/people/701807",
+      "nameSlug" : "15-701807"
+    },
+    "batter" : {
+      "id" : 596019,
+      "fullName" : "11",
+      "link" : "/api/v1/people/596019",
+      "nameSlug" : "11-596019"
+    },
+    "onDeck" : {
+      "id" : 665742,
+      "fullName" : "12",
+      "link" : "/api/v1/people/665742",
+      "nameSlug" : "12-665742"
+    },
+    "inHole" : {
+      "id" : 666182,
+      "fullName" : "13",
+      "link" : "/api/v1/people/666182",
+      "nameSlug" : "13-666182"
+    },
+    "team" : {
+      "id" : 121,
+      "name" : "New York Mets",
+      "link" : "/api/v1/teams/121"
+    }
+  },
+  "offense" : {
+    "batter" : {
+      "id" : 656941,
+      "fullName" : "1",
+      "link" : "/api/v1/people/656941",
+      "nameSlug" : "1-656941"
+    },
+    "onDeck" : {
+      "id" : 607208,
+      "fullName" : "2",
+      "link" : "/api/v1/people/607208",
+      "nameSlug" : "2-607208"
+    },
+    "inHole" : {
+      "id" : 656537,
+      "fullName" : "3",
+      "link" : "/api/v1/people/656537",
+      "nameSlug" : "3-656537"
+    },
+    "pitcher" : {
+      "id" : 650911,
+      "fullName" : "10",
+      "link" : "/api/v1/people/650911",
+      "nameSlug" : "10-650911"
+    },
+    "battingOrder" : 1,
+    "team" : {
+      "id" : 143,
+      "name" : "Philadelphia Phillies",
+      "link" : "/api/v1/teams/143"
+    }
+  },
+  "balls" : 0,
+  "strikes" : 0,
+  "outs" : 0
+}

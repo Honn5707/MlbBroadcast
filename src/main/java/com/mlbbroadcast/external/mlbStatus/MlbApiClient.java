@@ -28,7 +28,7 @@ public class MlbApiClient {
     private final DefaultProperties.PlayerProperties playerProperties;
 
     public MlbApiClient(RestClient.Builder builder, DefaultProperties properties){
-        this.restClient = builder.baseUrl("https://statsapi.mlb.com/api").build();
+        this.restClient = builder.baseUrl(properties.getMlbApiUrl()).build();
         this.currentPlayProperties = properties.getCurrentPlay();
         this.playInfoProperties = properties.getPlayInfo();
         this.teamProperties = properties.getTeamProperties();

@@ -1,0 +1,18 @@
+{
+  "gamePk": 990001,
+  "createdAt": "2026-12-01T00:00:00Z",
+  "startTime": "2026-12-01T00:05:00Z",
+  "endTime": "2026-12-01T00:13:56Z",
+  "seedUsed": 42,
+  "points": [
+    {"label": "01-before-start", "time": "2026-12-01T00:04:59Z", "status": "SCHEDULED"},
+    {"label": "02-start", "time": "2026-12-01T00:05:00Z", "status": "LIVE"},
+    {"label": "03-first-pitch", "time": "2026-12-01T00:05:02Z", "status": "LIVE"},
+    {"label": "04-live-25pct", "time": "2026-12-01T00:07:14Z", "status": "LIVE"},
+    {"label": "05-live-50pct", "time": "2026-12-01T00:09:28Z", "status": "LIVE"},
+    {"label": "06-live-75pct", "time": "2026-12-01T00:11:42Z", "status": "LIVE"},
+    {"label": "07-before-last-pitch", "time": "2026-12-01T00:13:55.999Z", "status": "LIVE"},
+    {"label": "08-final", "time": "2026-12-01T00:13:56Z", "status": "FINAL"},
+    {"label": "09-final-plus-1h", "time": "2026-12-01T01:13:56Z", "status": "FINAL"}
+  ]
+}

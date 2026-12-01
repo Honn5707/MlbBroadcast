@@ -37,12 +37,18 @@ default-properties:
 
 jwt:
   expire-ms: 3600000
+  secret: ${JWT_SECRET}
 
+#OAuth (값은 env 주입: .env / docker compose env_file)
+oauth:
+  google-oauth-id: ${GOOGLE_OAUTH_ID}
+  google-oauth-secret: ${GOOGLE_OAUTH_SECRET}
+  google-redirect-uri: ${GOOGLE_REDIRECT_URI}
+
+#datasource url/username/password, mlb-api-url, redis host는 프로필별 파일에 정의
+#(application-main.yml / application-sim.yml)
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/mlbbroadcast
-    username: root
-    password: link5707
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       #비관적 락 대기 한도 3초 (MySQL은 쿼리 단위 FOR UPDATE WAIT를 지원하지 않아 커넥션 단위로 설정. 기본값 50초)

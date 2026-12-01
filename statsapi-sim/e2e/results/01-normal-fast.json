@@ -1,0 +1,611 @@
+{
+  "name": "01-normal-fast",
+  "config": {
+    "name": "01-normal-fast",
+    "force": "RANDOM",
+    "seed": 42,
+    "pitch_interval": 1,
+    "start_delay": 3,
+    "status_check": "1m",
+    "no_build": false
+  },
+  "startedAt": "2026-11-30T07:01:22.161633+00:00",
+  "simCreated": "gamePk=990001, 시작=2026-11-30T07:05:03.596293254Z, 종료 예정=2026-11-30T07:09:31.596293254Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67",
+  "bettingWindowSec": 150.807364,
+  "bets": [
+    {
+      "member": 1,
+      "side": "HOME",
+      "amount": 3000,
+      "expect": "OK",
+      "got": "OK"
+    },
+    {
+      "member": 2,
+      "side": "VISIT",
+      "amount": 5000,
+      "expect": "OK",
+      "got": "OK"
+    },
+    {
+      "member": 3,
+      "side": "HOME",
+      "amount": 1000,
+      "expect": "OK",
+      "got": "OK"
+    },
+    {
+      "member": 4,
+      "side": "VISIT",
+      "amount": 2500,
+      "expect": "OK",
+      "got": "OK"
+    },
+    {
+      "member": 5,
+      "side": "HOME",
+      "amount": 1000,
+      "expect": [
+        400,
+        "LACK_COIN"
+      ],
+      "got": [
+        400,
+        "LACK_COIN"
+      ]
+    },
+    {
+      "member": 6,
+      "side": "HOME",
+      "amount": 10000,
+      "expect": "OK",
+      "got": "OK"
+    },
+    {
+      "member": 6,
+      "side": "HOME",
+      "amount": 200,
+      "expect": [
+        409,
+        "BET_ALREADY_PLACED"
+      ],
+      "got": [
+        409,
+        "BET_ALREADY_PLACED"
+      ]
+    },
+    {
+      "member": 7,
+      "side": "VISIT",
+      "amount": 100,
+      "expect": "OK",
+      "got": "OK"
+    },
+    {
+      "member": 8,
+      "side": "HOME",
+      "amount": 50,
+      "expect": [
+        400,
+        "BET_INVALID_AMOUNT"
+      ],
+      "got": [
+        400,
+        "BET_INVALID_AMOUNT"
+      ]
+    },
+    {
+      "member": 8,
+      "side": "HOME",
+      "amount": 10001,
+      "expect": [
+        400,
+        "BET_INVALID_AMOUNT"
+      ],
+      "got": [
+        400,
+        "BET_INVALID_AMOUNT"
+      ]
+    }
+  ],
+  "liveDetectLagSec": 60.7,
+  "finalDetectLagSec": 66.7,
+  "expectedSettlement": {
+    "total": 21600,
+    "win": 7600,
+    "odds4": 16981,
+    "bets": {
+      "1": {
+        "status": "LOST",
+        "reward": 0,
+        "refund": 0
+      },
+      "2": {
+        "status": "WON",
+        "reward": 8490,
+        "refund": 0
+      },
+      "3": {
+        "status": "LOST",
+        "reward": 0,
+        "refund": 0
+      },
+      "4": {
+        "status": "WON",
+        "reward": 4245,
+        "refund": 0
+      },
+      "6": {
+        "status": "LOST",
+        "reward": 0,
+        "refund": 0
+      },
+      "7": {
+        "status": "WON",
+        "reward": 169,
+        "refund": 0
+      }
+    }
+  },
+  "websocket": {
+    "messages": 22,
+    "distinctAtBats": 22,
+    "atBats": 67,
+    "missingAtBats": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      16,
+      18,
+      19,
+      21,
+      23,
+      24,
+      26,
+      28,
+      29,
+      31,
+      33,
+      34,
+      36,
+      38,
+      39,
+      41,
+      43,
+      44,
+      46,
+      48,
+      49,
+      51,
+      53,
+      54,
+      56,
+      58,
+      59,
+      61,
+      63,
+      64
+    ],
+    "error": null
+  },
+  "outcome": {
+    "score": [
+      0,
+      3
+    ],
+    "winSide": "VISIT",
+    "atBats": 67,
+    "pitches": 268,
+    "odds4": 16981,
+    "payouts": {
+      "1": 0,
+      "2": 8490,
+      "3": 0,
+      "4": 4245,
+      "6": 0,
+      "7": 169
+    },
+    "dbPayouts": {
+      "2": 8490,
+      "4": 4245,
+      "7": 169
+    },
+    "balances": {
+      "1": 7000,
+      "2": 13490,
+      "3": 4000,
+      "4": 4745,
+      "5": 500,
+      "6": 10000,
+      "7": 1069,
+      "8": 10000,
+      "9": 10000
+    }
+  },
+  "checks": [
+    {
+      "item": 1,
+      "name": "일정 조회로 경기 등록",
+      "pass": true,
+      "detail": "matchId=1, status=SCHEDULED, 시작=2026-11-30T07:05:03+00:00, 홈=121, 원정=143",
+      "causeIfFail": null
+    },
+    {
+      "item": "ws",
+      "name": "웹소켓 구독 연결",
+      "pass": true,
+      "detail": "CONNECTED + SUBSCRIBE",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "Authorization 없이 /api/bets -> 401",
+      "pass": true,
+      "detail": "401 {'errorCode': 'AUTHENTICATION_REQUIRED', 'message': '로그인이 필요합니다'}",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-1 HOME 3000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 응답 잔액 sim-1",
+      "pass": true,
+      "detail": "기대=7000, 실제=7000",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-2 VISIT 5000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 응답 잔액 sim-2",
+      "pass": true,
+      "detail": "기대=5000, 실제=5000",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-3 HOME 1000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 응답 잔액 sim-3",
+      "pass": true,
+      "detail": "기대=4000, 실제=4000",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-4 VISIT 2500",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 응답 잔액 sim-4",
+      "pass": true,
+      "detail": "기대=500, 실제=500",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-5 HOME 1000",
+      "pass": true,
+      "detail": "기대=(400, 'LACK_COIN'), 실제=(400, 'LACK_COIN')",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-6 HOME 10000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 응답 잔액 sim-6",
+      "pass": true,
+      "detail": "기대=10000, 실제=10000",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-6 HOME 200",
+      "pass": true,
+      "detail": "기대=(409, 'BET_ALREADY_PLACED'), 실제=(409, 'BET_ALREADY_PLACED')",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-7 VISIT 100",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 응답 잔액 sim-7",
+      "pass": true,
+      "detail": "기대=900, 실제=900",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-8 HOME 50",
+      "pass": true,
+      "detail": "기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "베팅 sim-8 HOME 10001",
+      "pass": true,
+      "detail": "기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "시작 직후·LIVE 감지 전 베팅 거절",
+      "pass": true,
+      "detail": "기대=(409, 'BET_CLOSED'), 실제=(409, 'BET_CLOSED'), 요청 시 DB 상태=SCHEDULED",
+      "causeIfFail": null
+    },
+    {
+      "item": 1,
+      "name": "시작 시각 이후 LIVE 전환",
+      "pass": true,
+      "detail": "시작 후 60.7초에 감지 (상태 폴링 60초 + 여유 15초 이내)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "DB 최종 점수 = 가상 서버 최종 점수",
+      "pass": true,
+      "detail": "DB=0:3 VISIT, 가상 서버=0:3 VISIT",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "설계 5장 시드 표(독립 기대값)",
+      "pass": true,
+      "detail": "기대=VISIT 0:3, DB=VISIT 0:3",
+      "causeIfFail": null
+    },
+    {
+      "item": 2,
+      "name": "설계 5장 시드 표 타석 수",
+      "pass": true,
+      "detail": "기대=67, 가상 서버=67",
+      "causeIfFail": null
+    },
+    {
+      "item": 2,
+      "name": "저장 타석 수 = 가상 서버 타석 수",
+      "pass": true,
+      "detail": "DB=67, 가상 서버=67",
+      "causeIfFail": null
+    },
+    {
+      "item": 2,
+      "name": "타석 index 누락/중복 없음",
+      "pass": true,
+      "detail": "누락=[], 중복=0",
+      "causeIfFail": null
+    },
+    {
+      "item": 2,
+      "name": "저장 투구 수 = 타석 수 x 4",
+      "pass": true,
+      "detail": "DB=268, 기대=268",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "bet_settlement (배율 4자리 버림 정수 비교)",
+      "pass": true,
+      "detail": "DB=[['VISIT', '1.6981', '7600', '21600']], 기대 odds=1.6981(정수 16981) w=7600 t=21600",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "Bet 상태 sim-1",
+      "pass": true,
+      "detail": "기대=LOST, 실제=LOST",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "Bet 상태 sim-2",
+      "pass": true,
+      "detail": "기대=WON, 실제=WON",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "Bet 상태 sim-3",
+      "pass": true,
+      "detail": "기대=LOST, 실제=LOST",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "Bet 상태 sim-4",
+      "pass": true,
+      "detail": "기대=WON, 실제=WON",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "Bet 상태 sim-6",
+      "pass": true,
+      "detail": "기대=LOST, 실제=LOST",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "Bet 상태 sim-7",
+      "pass": true,
+      "detail": "기대=WON, 실제=WON",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "coin_transaction sim-1",
+      "pass": true,
+      "detail": "PLACED=[-3000], REWARD=[](기대 0), REFUND=[](기대 0)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "coin_transaction sim-2",
+      "pass": true,
+      "detail": "PLACED=[-5000], REWARD=[8490](기대 8490), REFUND=[](기대 0)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "coin_transaction sim-3",
+      "pass": true,
+      "detail": "PLACED=[-1000], REWARD=[](기대 0), REFUND=[](기대 0)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "coin_transaction sim-4",
+      "pass": true,
+      "detail": "PLACED=[-2500], REWARD=[4245](기대 4245), REFUND=[](기대 0)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "coin_transaction sim-6",
+      "pass": true,
+      "detail": "PLACED=[-10000], REWARD=[](기대 0), REFUND=[](기대 0)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "coin_transaction sim-7",
+      "pass": true,
+      "detail": "PLACED=[-100], REWARD=[169](기대 169), REFUND=[](기대 0)",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-1",
+      "pass": true,
+      "detail": "기대=7000, DB=7000",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-2",
+      "pass": true,
+      "detail": "기대=13490, DB=13490",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-3",
+      "pass": true,
+      "detail": "기대=4000, DB=4000",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-4",
+      "pass": true,
+      "detail": "기대=4745, DB=4745",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-5",
+      "pass": true,
+      "detail": "기대=500, DB=500",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-6",
+      "pass": true,
+      "detail": "기대=10000, DB=10000",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-7",
+      "pass": true,
+      "detail": "기대=1069, DB=1069",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-8",
+      "pass": true,
+      "detail": "기대=10000, DB=10000",
+      "causeIfFail": null
+    },
+    {
+      "item": 3,
+      "name": "최종 잔액 sim-9",
+      "pass": true,
+      "detail": "기대=10000, DB=10000",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "불변식: 회원 잔액 = coin_transaction 합계",
+      "pass": true,
+      "detail": "위반=[]",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "불변식: 종료 경기에 PENDING 0건",
+      "pass": true,
+      "detail": "PENDING=0",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "불변식: Bet마다 BET_PLACED 1건",
+      "pass": true,
+      "detail": "위반=[]",
+      "causeIfFail": null
+    },
+    {
+      "item": 4,
+      "name": "불변식: WON이면 BET_REWARD 1건",
+      "pass": true,
+      "detail": "위반=[]",
+      "causeIfFail": null
+    }
+  ],
+  "pass": true
+}

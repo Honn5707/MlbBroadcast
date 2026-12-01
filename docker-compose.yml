@@ -1,0 +1,162 @@
+# 실행
+#   main: docker compose --profile main up -d --build   (app-main + mysql + redis)
+#   sim : docker compose --profile sim down && docker compose --profile sim up -d --build
+#         (app-sim + mysql-sim + redis-sim + statsapi-sim. DB/Redis는 tmpfs(메모리)라 시작/재시작마다 빈 상태 + 마스터 시드로 시작)
+#   sim 종료: docker compose --profile sim down
+#   sim DB 직접 조회: localhost:3307 / simmlbbroadcast / sim / sim  (호스트 3306은 로컬 MySQL이 사용 중)
+# Redis는 프로필별로 분리(redis / redis-sim). 두 app 서비스는 동일한 호스트 포트(8080)를 사용하므로 동시에 띄우지 않는다.
+# ${...} 값은 프로젝트 루트의 .env 에서 읽음 (.env.example 참고)
+
+services:
+  app-main:
+    profiles: ["main"]
+    build: .
+    image: mlbbroadcast:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: main
+    env_file: .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  app-sim:
+    profiles: ["sim"]
+    build: .
+    image: mlbbroadcast:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: sim
+      # sim 전용 JWT 서명 키 (env_file의 운영 JWT_SECRET보다 우선). sim 토큰은 운영 서버에서 검증 실패
+      JWT_SECRET: statsapi-sim-only-jwt-secret-not-for-production-0001
+      # FINAL 재확인 주기 (기본 5m = 앱 기본값). 개발 중 반복 실행에서만 SIM_APP_STATUS_CHECK_INTERVAL=1m 사용
+      DEFAULTPROPERTIES_CURRENTPLAY_GAMESTATUSCHECKINTERVAL: ${SIM_APP_STATUS_CHECK_INTERVAL:-5m}
+    env_file: .env
+    ports:
+      # 앱은 컨테이너 안에서 8080으로 뜸 (기존 8090:8090은 접속 불가)
+      - "8090:8080"
+    # docker compose restart / Docker Desktop 재시작은 depends_on 순서 없이 동시에 재시작하므로,
+    # mysql-sim(tmpfs) 재초기화 전에 앱이 뜨면 DB 연결 실패로 종료됨 -> 실패 시 재시도해 초기화 완료 후 기동
+    restart: on-failure:5
+    depends_on:
+      mysql-sim:
+        condition: service_healthy
+      redis-sim:
+        condition: service_healthy
+      statsapi-sim:
+        condition: service_healthy
+
+  # SimProfile 전용 MySQL: 데이터 디렉토리를 tmpfs(메모리)로 -> 시작/재시작마다 빈 DB에서 초기화 스크립트 실행
+  # (mysql 이미지는 /var/lib/mysql을 VOLUME으로 선언해, 볼륨을 지정하지 않아도 익명 볼륨이 생겨 데이터가 남음.
+  #  up --force-recreate도 익명 볼륨을 새 컨테이너로 옮겨 붙이므로, tmpfs로 덮어 데이터가 남지 않게 함)
+  # 초기화 순서(파일명 순): 01 스키마(V1) -> 02 베팅 제약(V2) -> 03 마스터 시드(team_master, player_master)
+  # db/migration에 V3 이상이 추가되면 여기에도 같은 순서로 마운트할 것
+  mysql-sim:
+    profiles: ["sim"]
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: simmlbbroadcast
+      MYSQL_USER: sim
+      MYSQL_PASSWORD: sim
+      MYSQL_ROOT_PASSWORD: sim-root
+      TZ: Asia/Seoul
+    tmpfs:
+      - /var/lib/mysql
+    # 호스트에서 DB 도구로 조회용 (3306은 로컬 MySQL과 충돌하므로 3307)
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./src/main/resources/db/migration/V1__baseline_schema.sql:/docker-entrypoint-initdb.d/01_V1__baseline_schema.sql:ro
+      - ./src/main/resources/db/migration/V2__bet_system_constraints.sql:/docker-entrypoint-initdb.d/02_V2__bet_system_constraints.sql:ro
+      - ./statsapi-sim/seed/03_master_seed.sql:/docker-entrypoint-initdb.d/03_master_seed.sql:ro
+      # sim 전용 테스트 회원 + 시작 잔액(CHARGE)
+      - ./statsapi-sim/seed/04_sim_members.sql:/docker-entrypoint-initdb.d/04_sim_members.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # 비시즌 검증용 가상 MLB API (경기 API는 가상 응답, 팀/로스터/시즌 스탯은 실제 API 중계)
+  # 경기 상태는 메모리에만 있으므로 컨테이너를 새로 만들면 새 경기로 시작
+  statsapi-sim:
+    profiles: ["sim"]
+    build: ./statsapi-sim
+    image: statsapi-sim:latest
+    environment:
+      SIM_UPSTREAM_BASE_URL: https://statsapi.mlb.com/api
+      # 설계 5장 설정 변수. 미지정 시 기본값
+      SIM_START_DELAY_MIN: ${SIM_START_DELAY_MIN:-5}
+      SIM_PITCH_INTERVAL_SEC: ${SIM_PITCH_INTERVAL_SEC:-2}
+      SIM_PITCHES_PER_AT_BAT: ${SIM_PITCHES_PER_AT_BAT:-4}
+      SIM_OUT_RATE: ${SIM_OUT_RATE:-0.80}
+      SIM_HIT_RATE: ${SIM_HIT_RATE:-0.18}
+      SIM_HR_RATE: ${SIM_HR_RATE:-0.02}
+      SIM_MIN_INNINGS: ${SIM_MIN_INNINGS:-9}
+      SIM_MAX_INNINGS: ${SIM_MAX_INNINGS:-13}
+      SIM_SEED: ${SIM_SEED:-42}
+      SIM_SCENARIO: ${SIM_SCENARIO:-NORMAL}
+      SIM_FORCE_RESULT: ${SIM_FORCE_RESULT:-RANDOM}
+    ports:
+      - "9000:9000"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9000/statsapi-sim/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  mysql:
+    profiles: ["main"]
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: mlbbroadcast
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Seoul
+    volumes:
+      - mysql-data:/var/lib/mysql
+    # 호스트 3306은 sim용 로컬 MySQL이 사용 중이므로 포트를 외부에 노출하지 않음
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  # MainProfile 전용 Redis
+  redis:
+    profiles: ["main"]
+    image: redis:7.4
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # SimProfile 전용 Redis (main 캐시 키와 섞이지 않도록 분리)
+  # /data를 tmpfs(메모리)로 -> 시작/재시작마다 빈 캐시 (redis 이미지도 /data를 VOLUME으로 선언함)
+  redis-sim:
+    profiles: ["sim"]
+    image: redis:7.4
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:

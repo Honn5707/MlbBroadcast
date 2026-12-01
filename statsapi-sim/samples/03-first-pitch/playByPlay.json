@@ -1,0 +1,282 @@
+{
+  "copyright" : "Copyright 2026 MLB Advanced Media, L.P.  Use of any content on this page acknowledges agreement to the terms posted here http://gdx.mlb.com/components/copyright.txt",
+  "allPlays" : [ {
+    "result" : {
+      "type" : "atBat",
+      "rbi" : 0,
+      "awayScore" : 0,
+      "homeScore" : 0,
+      "isOut" : false
+    },
+    "about" : {
+      "atBatIndex" : 0,
+      "halfInning" : "top",
+      "isTopInning" : true,
+      "inning" : 1,
+      "startTime" : "2026-12-01T00:05:00.000Z",
+      "endTime" : "2026-12-01T00:05:02.000Z",
+      "isComplete" : false,
+      "isScoringPlay" : false,
+      "hasReview" : false,
+      "hasOut" : false,
+      "captivatingIndex" : 0
+    },
+    "count" : {
+      "balls" : 0,
+      "strikes" : 1,
+      "outs" : 0
+    },
+    "matchup" : {
+      "batter" : {
+        "id" : 656941,
+        "fullName" : "1",
+        "link" : "/api/v1/people/656941",
+        "nameSlug" : "1-656941"
+      },
+      "batSide" : {
+        "code" : "L",
+        "description" : "Left"
+      },
+      "pitcher" : {
+        "id" : 804636,
+        "fullName" : "20",
+        "link" : "/api/v1/people/804636",
+        "nameSlug" : "20-804636"
+      },
+      "pitchHand" : {
+        "code" : "R",
+        "description" : "Right"
+      },
+      "batterHotColdZones" : [ ],
+      "pitcherHotColdZones" : [ ],
+      "splits" : {
+        "batter" : "vs_RHP",
+        "pitcher" : "vs_LHB",
+        "menOnBase" : "Empty"
+      }
+    },
+    "pitchIndex" : [ 0 ],
+    "actionIndex" : [ ],
+    "runnerIndex" : [ ],
+    "runners" : [ ],
+    "playEvents" : [ {
+      "details" : {
+        "call" : {
+          "code" : "C",
+          "description" : "Called Strike"
+        },
+        "description" : "Called Strike",
+        "code" : "C",
+        "ballColor" : "rgba(170, 21, 11, 1.0)",
+        "trailColor" : "rgba(188, 0, 33, 1.0)",
+        "isInPlay" : false,
+        "isStrike" : true,
+        "isBall" : false,
+        "type" : {
+          "code" : "FF",
+          "description" : "Four-Seam Fastball"
+        },
+        "isOut" : false,
+        "hasReview" : false
+      },
+      "count" : {
+        "balls" : 0,
+        "strikes" : 1,
+        "outs" : 0
+      },
+      "pitchData" : {
+        "startSpeed" : 94.8,
+        "endSpeed" : 86.3,
+        "strikeZoneTop" : 3.181,
+        "strikeZoneBottom" : 1.605,
+        "strikeZoneWidth" : 17.0,
+        "strikeZoneDepth" : 8.5,
+        "coordinates" : {
+          "aY" : 31.671226201343185,
+          "aZ" : -9.64298350891929,
+          "pfxX" : -2.4130283142854196,
+          "pfxZ" : 11.747686339994342,
+          "pX" : 0.34021707451642325,
+          "pZ" : 3.7700921977434056,
+          "vX0" : 8.334563624816857,
+          "vY0" : -137.86204977163666,
+          "vZ0" : -3.616005987657112,
+          "x" : 104.03,
+          "y" : 136.99,
+          "x0" : -2.4134351146066857,
+          "y0" : 50.004197159841596,
+          "z0" : 5.753586895861093,
+          "aX" : -4.629731729960201
+        },
+        "breaks" : {
+          "breakAngle" : 14.4,
+          "breakLength" : 2.4,
+          "breakY" : 24.0,
+          "breakVertical" : -10.0,
+          "breakVerticalInduced" : 20.6,
+          "breakHorizontal" : 2.5,
+          "spinRate" : 2179,
+          "spinDirection" : 197
+        },
+        "zone" : 12,
+        "typeConfidence" : 0.88,
+        "plateTime" : 0.3978453702863334,
+        "extension" : 6.533785182486531
+      },
+      "index" : 0,
+      "playId" : "3f5a9662-ae01-361b-8d2f-b9e62aa2e5fb",
+      "pitchNumber" : 1,
+      "startTime" : "2026-12-01T00:05:02.000Z",
+      "endTime" : "2026-12-01T00:05:02.000Z",
+      "isPitch" : true,
+      "type" : "pitch"
+    } ],
+    "playEndTime" : "2026-12-01T00:05:02.000Z",
+    "atBatIndex" : 0
+  } ],
+  "currentPlay" : {
+    "result" : {
+      "type" : "atBat",
+      "rbi" : 0,
+      "awayScore" : 0,
+      "homeScore" : 0,
+      "isOut" : false
+    },
+    "about" : {
+      "atBatIndex" : 0,
+      "halfInning" : "top",
+      "isTopInning" : true,
+      "inning" : 1,
+      "startTime" : "2026-12-01T00:05:00.000Z",
+      "endTime" : "2026-12-01T00:05:02.000Z",
+      "isComplete" : false,
+      "isScoringPlay" : false,
+      "hasReview" : false,
+      "hasOut" : false,
+      "captivatingIndex" : 0
+    },
+    "count" : {
+      "balls" : 0,
+      "strikes" : 1,
+      "outs" : 0
+    },
+    "matchup" : {
+      "batter" : {
+        "id" : 656941,
+        "fullName" : "1",
+        "link" : "/api/v1/people/656941",
+        "nameSlug" : "1-656941"
+      },
+      "batSide" : {
+        "code" : "L",
+        "description" : "Left"
+      },
+      "pitcher" : {
+        "id" : 804636,
+        "fullName" : "20",
+        "link" : "/api/v1/people/804636",
+        "nameSlug" : "20-804636"
+      },
+      "pitchHand" : {
+        "code" : "R",
+        "description" : "Right"
+      },
+      "batterHotColdZones" : [ ],
+      "pitcherHotColdZones" : [ ],
+      "splits" : {
+        "batter" : "vs_RHP",
+        "pitcher" : "vs_LHB",
+        "menOnBase" : "Empty"
+      }
+    },
+    "pitchIndex" : [ 0 ],
+    "actionIndex" : [ ],
+    "runnerIndex" : [ ],
+    "runners" : [ ],
+    "playEvents" : [ {
+      "details" : {
+        "call" : {
+          "code" : "C",
+          "description" : "Called Strike"
+        },
+        "description" : "Called Strike",
+        "code" : "C",
+        "ballColor" : "rgba(170, 21, 11, 1.0)",
+        "trailColor" : "rgba(188, 0, 33, 1.0)",
+        "isInPlay" : false,
+        "isStrike" : true,
+        "isBall" : false,
+        "type" : {
+          "code" : "FF",
+          "description" : "Four-Seam Fastball"
+        },
+        "isOut" : false,
+        "hasReview" : false
+      },
+      "count" : {
+        "balls" : 0,
+        "strikes" : 1,
+        "outs" : 0
+      },
+      "pitchData" : {
+        "startSpeed" : 94.8,
+        "endSpeed" : 86.3,
+        "strikeZoneTop" : 3.181,
+        "strikeZoneBottom" : 1.605,
+        "strikeZoneWidth" : 17.0,
+        "strikeZoneDepth" : 8.5,
+        "coordinates" : {
+          "aY" : 31.671226201343185,
+          "aZ" : -9.64298350891929,
+          "pfxX" : -2.4130283142854196,
+          "pfxZ" : 11.747686339994342,
+          "pX" : 0.34021707451642325,
+          "pZ" : 3.7700921977434056,
+          "vX0" : 8.334563624816857,
+          "vY0" : -137.86204977163666,
+          "vZ0" : -3.616005987657112,
+          "x" : 104.03,
+          "y" : 136.99,
+          "x0" : -2.4134351146066857,
+          "y0" : 50.004197159841596,
+          "z0" : 5.753586895861093,
+          "aX" : -4.629731729960201
+        },
+        "breaks" : {
+          "breakAngle" : 14.4,
+          "breakLength" : 2.4,
+          "breakY" : 24.0,
+          "breakVertical" : -10.0,
+          "breakVerticalInduced" : 20.6,
+          "breakHorizontal" : 2.5,
+          "spinRate" : 2179,
+          "spinDirection" : 197
+        },
+        "zone" : 12,
+        "typeConfidence" : 0.88,
+        "plateTime" : 0.3978453702863334,
+        "extension" : 6.533785182486531
+      },
+      "index" : 0,
+      "playId" : "3f5a9662-ae01-361b-8d2f-b9e62aa2e5fb",
+      "pitchNumber" : 1,
+      "startTime" : "2026-12-01T00:05:02.000Z",
+      "endTime" : "2026-12-01T00:05:02.000Z",
+      "isPitch" : true,
+      "type" : "pitch"
+    } ],
+    "playEndTime" : "2026-12-01T00:05:02.000Z",
+    "atBatIndex" : 0
+  },
+  "scoringPlays" : [ ],
+  "playsByInning" : [ {
+    "startIndex" : 0,
+    "endIndex" : 0,
+    "top" : [ 0 ],
+    "bottom" : [ ],
+    "hits" : {
+      "away" : [ ],
+      "home" : [ ]
+    }
+  } ]
+}

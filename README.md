@@ -10,11 +10,11 @@ MVP 단계에서는 모놀리식으로 개발하며, 트래픽 테스트를 거�
 
 시스템별 상세 설계(상태 전이, 시퀀스 다이어그램, 정책, ADR)는 아래 문서에서 관리한다.
 
-| 문서 | 설명 |
-|---|---|
-| [인증/인가 (AuthSystem)](src/main/java/docs/design/AuthSystem/AuthSystem.md) | JWT 인증/인가 정책, 에러 응답, ADR, 검증 결과 |
+| 문서                                                                                      | 설명 |
+|-----------------------------------------------------------------------------------------|---|
+| [인증/인가 (AuthSystem)](src/main/java/docs/design/AuthSystem/AuthSystem.md)                | JWT 인증/인가 정책, 에러 응답, ADR, 검증 결과 |
 | [매치 시스템 (MatchSystemDesign)](src/main/java/docs/design/MatchSystem/MatchSystemDesign.md) | MLB API 동기화, 경기 상태 전이, 폴링·저장 정책, 실시간 중계 API |
-| [베팅 시스템 (BetSystemDesign)](src/main/java/docs/design/Bet/BetSystemDesign.md) | 베팅 상태, 베팅 생성·정산 시퀀스, 보정 스캔 |
+| [베팅 시스템 (BetSystemDesign)](src/main/java/docs/design/Bet/BetSystemDesign.md)            | 베팅 상태, 베팅 생성·정산 시퀀스, 보정 스캔 |
 
 ## 주요 기능
 
