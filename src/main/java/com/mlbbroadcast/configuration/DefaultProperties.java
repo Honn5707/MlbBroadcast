@@ -43,6 +43,8 @@ public class DefaultProperties {
         //DELAYED 지속 한도. 시작 전 지연 / 경기 중 지연 (초과 시 MATCH_SUSPENDED_UNKNOWN)
         private Duration delayBeforeStartLimit;
         private Duration delayInGameLimit;
+        //FINAL 응답인데 타석이 완전하지 않을 때 확정을 보류하는 한도 (초과 시 ERROR 로그 후 확정)
+        private Duration incompleteFinalLimit;
         //FINAL/CANCELED 확정 후 해당 경기 구독(웹소켓 연결)을 해제하기까지의 시간
         private Duration endedMatchDisconnectDelay;
 

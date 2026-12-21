@@ -19,6 +19,16 @@ public interface MatchPlaylogRepository extends JpaRepository<MatchplayLog, Long
     @Query("SELECT m.atBatIndex FROM MatchplayLog m WHERE m.matchId = :matchId")
     Set<Integer> findAtBatIndexesByMatchId(@Param("matchId") Long matchId);
 
+    //FINAL 확정 전 저장 완전성 검사용: 빠짐없이 저장되었으면 count = last + 1, first = 0
+    @Query("SELECT COUNT(m) AS count, MIN(m.atBatIndex) AS first, MAX(m.atBatIndex) AS last FROM MatchplayLog m WHERE m.matchId = :matchId")
+    AtBatSummary summarizeAtBats(@Param("matchId") Long matchId);
+
+    interface AtBatSummary {
+        long getCount();
+        Integer getFirst();
+        Integer getLast();
+    }
+
     //선수 동기화 후 마스터에 추가된 선수의 내부 id를 external_id로 재매핑
     @Modifying(clearAutomatically = true)
     @Query("UPDATE MatchplayLog m SET m.batterId = (SELECT p.id FROM PlayerMaster p WHERE p.externalId = m.batterExternalId) " +

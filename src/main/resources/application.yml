@@ -5,7 +5,7 @@ default-properties:
     current-data-key-index: "CurrentPlayIndex:"
     game-status-check-interval: 5m
     current-play-fields: "currentPlay,count,balls,strikes,outs,matchup,batter,pitcher,id,fullName,pitchIndex,runnerIndex,runners,movement,originBase,start,end,outBase,isOut,details,event,eventType,runner,isScoringEvent,playEvents,description,isStrike,isBall,isInPlay,index,atBatIndex,inning, type,code,pitchData,startSpeed,endSpeed"
-    all-play-fields: "allPlays,count,pitchNumber,about,inning,balls,strikes,outs,matchup,batter,pitcher,id,fullName,pitchIndex,runnerIndex,runners,movement,originBase,start,end,outBase,isOut,details,event,eventType,runner,isScoringEvent,playEvents,description,isStrike,isBall,isInPlay,index,atBatIndex,type,code,isTopInning,isComplete,pitchData,startSpeed,endSpeed,result"
+    all-play-fields: "allPlays,currentPlay,homeScore,awayScore,count,pitchNumber,about,inning,balls,strikes,outs,matchup,batter,pitcher,id,fullName,pitchIndex,runnerIndex,runners,movement,originBase,start,end,outBase,isOut,details,event,eventType,runner,isScoringEvent,playEvents,description,isStrike,isBall,isInPlay,index,atBatIndex,type,code,isTopInning,isComplete,pitchData,startSpeed,endSpeed,result"
   play-info:
     line-up-fields: "teams,away,home,batters,pitchers,bullpen,battingOrder"
     defense-location-fields: "defense,catcher,first,second,third,shortstop,left,right,center,id"
@@ -13,6 +13,8 @@ default-properties:
     match-start-polling-limit: 12h
     delay-before-start-limit: 12h
     delay-in-game-limit: 6h
+    #FINAL 응답인데 타석이 완전하지 않을 때 확정을 보류하는 한도. 초과하면 ERROR 로그 후 확정 (베팅이 계속 묶이지 않도록)
+    incomplete-final-limit: 30m
     ended-match-disconnect-delay: 10m
     game-state-fields: "gameData,status,abstractGameState,detailedState,reason,datetime,dateTime,liveData,linescore,teams,home,away,runs"
   team-properties:
@@ -48,6 +50,11 @@ oauth:
 #datasource url/username/password, mlb-api-url, redis host는 프로필별 파일에 정의
 #(application-main.yml / application-sim.yml)
 spring:
+  #외부 API 타임아웃 (RestClient.Builder를 주입받는 MlbApiClient에 적용). 기본값은 무제한이라 응답이 없으면 폴링 스레드가 멈춤
+  http:
+    clients:
+      connect-timeout: 3s
+      read-timeout: 10s
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:

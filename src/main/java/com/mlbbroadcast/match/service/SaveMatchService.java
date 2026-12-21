@@ -154,6 +154,14 @@ public class SaveMatchService {
         transactionTemplate.executeWithoutResult(status -> persistAtBats(matchId, response));
     }
 
+    //FINAL 확정 전 검사: 저장된 타석(DB)과 종료 응답이 완전한지. 문제가 없으면 빈 목록
+    public List<String> findAtBatProblems(Long matchId, int gamePk, int homeRuns, int awayRuns){
+        AllPlaysResponse response = mlbApiClient.getAllPlays(gamePk);
+        MatchPlaylogRepository.AtBatSummary saved = matchPlaylogRepository.summarizeAtBats(matchId);
+        return AtBatCompleteness.problems(response,
+                new AtBatCompleteness.Saved(saved.getCount(), saved.getFirst(), saved.getLast()), homeRuns, awayRuns);
+    }
+
     private void persistAtBats(Long matchId, AllPlaysResponse response){
 
         //이미 저장된 타석은 덮어쓰지 않고 건너뜀 (match_id, at_bat_index UNIQUE가 최종 방어)

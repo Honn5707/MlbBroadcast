@@ -36,16 +36,16 @@ class MatchStatusTest {
         assertThat(DELAYED.canTransitionTo(MATCH_SUSPENDED_UNKNOWN)).isTrue();
         assertThat(LIVE.canTransitionTo(FINAL)).isTrue();
         assertThat(LIVE.canTransitionTo(DELAYED)).isTrue();
+        assertThat(LIVE.canTransitionTo(CANCELED)).isTrue();
         assertThat(MATCH_SUSPENDED_UNKNOWN.canTransitionTo(LIVE)).isTrue();
         assertThat(MATCH_SUSPENDED_UNKNOWN.canTransitionTo(FINAL)).isTrue();
         assertThat(MATCH_SUSPENDED_UNKNOWN.canTransitionTo(CANCELED)).isTrue();
     }
 
     @Test
-    @DisplayName("역행/표에 없는 전이는 거부한다 (LIVE -> SCHEDULED, LIVE -> CANCELED, SCHEDULED -> MATCH_SUSPENDED_UNKNOWN)")
+    @DisplayName("역행/표에 없는 전이는 거부한다 (LIVE -> SCHEDULED, SCHEDULED -> MATCH_SUSPENDED_UNKNOWN)")
     void rejectedTransitions() {
         assertThat(LIVE.canTransitionTo(SCHEDULED)).isFalse();
-        assertThat(LIVE.canTransitionTo(CANCELED)).isFalse();
         assertThat(SCHEDULED.canTransitionTo(MATCH_SUSPENDED_UNKNOWN)).isFalse();
         assertThat(MATCH_SUSPENDED_UNKNOWN.canTransitionTo(DELAYED)).isFalse();
     }

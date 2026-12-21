@@ -11,6 +11,13 @@ public record Result(
 	String eventType,
 
 	@JsonProperty("event")
-	String event
+	String event,
+
+	//이 타석 직후 점수
+	@JsonProperty("homeScore")
+	Integer homeScore,
+
+	@JsonProperty("awayScore")
+	Integer awayScore
 ) {
 }

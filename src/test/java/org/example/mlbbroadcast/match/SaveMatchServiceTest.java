@@ -67,7 +67,7 @@ class SaveMatchServiceTest {
     static final int GAME_PK = 777;
 
     private AllPlays play(int atBatIndex, boolean complete) {
-        return new AllPlays(new Result("single", null, null), null, null, new About(1, atBatIndex, true, complete), null,
+        return new AllPlays(new Result("single", null, null, null, null), null, null, new About(1, atBatIndex, true, complete), null,
                 atBatIndex, null, List.of(), new Matchup(new Batter("b", 100), new Pitcher("p", 200)));
     }
 
@@ -90,7 +90,7 @@ class SaveMatchServiceTest {
     @Test
     @DisplayName("[10-3] 이미 저장된 타석은 다시 저장하지 않는다 (같은 타석 두 번 저장 시도 시 한 행)")
     void skipSavedAtBats() {
-        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true), play(1, true))));
+        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true), play(1, true)), null));
         when(matchPlaylogRepository.findAtBatIndexesByMatchId(MATCH_ID)).thenReturn(Set.of(0, 1));
 
         service.saveAtBat(MATCH_ID, GAME_PK);
@@ -101,7 +101,7 @@ class SaveMatchServiceTest {
     @Test
     @DisplayName("[10-8] 중간에 빠진 타석(재시작 갭)도 채운다")
     void backfillGap() {
-        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true), play(1, true), play(2, true), play(3, true))));
+        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true), play(1, true), play(2, true), play(3, true)), null));
         when(matchPlaylogRepository.findAtBatIndexesByMatchId(MATCH_ID)).thenReturn(Set.of(0, 2));
         echoSaveAll();
 
@@ -113,7 +113,7 @@ class SaveMatchServiceTest {
     @Test
     @DisplayName("진행 중인(미완료) 타석은 저장하지 않는다")
     void skipIncompleteAtBat() {
-        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true), play(1, false))));
+        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true), play(1, false)), null));
         when(matchPlaylogRepository.findAtBatIndexesByMatchId(MATCH_ID)).thenReturn(Set.of());
         echoSaveAll();
 
@@ -125,7 +125,7 @@ class SaveMatchServiceTest {
     @Test
     @DisplayName("마스터에 없는 선수는 *_id null, external_id는 보존한다")
     void unknownPlayerKeepsExternalId() {
-        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true))));
+        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true)), null));
         when(matchPlaylogRepository.findAtBatIndexesByMatchId(MATCH_ID)).thenReturn(Set.of());
         when(playerMasterRepository.findByExternalId(anyInt())).thenReturn(Optional.empty());
         echoSaveAll();
@@ -224,7 +224,7 @@ class SaveMatchServiceTest {
     @Test
     @DisplayName("[트랜잭션 경계] 타석: 외부 API 호출 -> 트랜잭션 시작 -> 조회/저장 -> 커밋 순서")
     void atBatApiOutsideTransaction() {
-        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true))));
+        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(play(0, true)), null));
         when(matchPlaylogRepository.findAtBatIndexesByMatchId(MATCH_ID)).thenReturn(Set.of());
         echoSaveAll();
 
@@ -241,7 +241,7 @@ class SaveMatchServiceTest {
     @Test
     @DisplayName("[트랜잭션 경계] 응답이 비어 있으면 트랜잭션을 시작하지 않는다")
     void noTransactionForEmptyResponse() {
-        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of()));
+        when(mlbApiClient.getAllPlays(GAME_PK)).thenReturn(new AllPlaysResponse(List.of(), null));
         when(mlbApiClient.getListOfSchedule(any())).thenReturn(new ScheduledListResponse(null, null, null, null, null, List.of()));
 
         service.saveAtBat(MATCH_ID, GAME_PK);

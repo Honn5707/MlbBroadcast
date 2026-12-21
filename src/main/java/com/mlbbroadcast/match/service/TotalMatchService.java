@@ -27,6 +27,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -51,6 +52,8 @@ public class TotalMatchService {
     //10초 폴링 캐시 (메모리, 재시작 시 유실되어도 됨). 마지막으로 내용이 바뀐 시각을 함께 보관
     private record CachedPlay(CurrentPlay play, Instant changedAt) {}
     private final Map<Long, CachedPlay> currentPlayCache = new ConcurrentHashMap<>();
+    //FINAL 응답이지만 타석이 완전하지 않아 확정을 보류하기 시작한 시각 (메모리, 재시작하면 다시 셈)
+    private final Map<Long, Instant> finalHeldSince = new ConcurrentHashMap<>();
 
 
     //날짜별로 재시도 정책 적용. 하루가 실패해도 나머지 날짜는 계속 저장
@@ -186,10 +189,29 @@ public class TotalMatchService {
         }
         //타석이 빠진 채 확정되면 이후 보완할 수 없으므로, 저장 실패 시 확정을 보류하고 다음 폴링에서 재시도
         if(!saveAtBatSafely(match)) return;
+        if(holdIncompleteFinal(match, state)) return;
 
         MatchStatusService.Transition transition = matchStatusService.finalizeMatch(match.getId(), state.homeRuns(), state.awayRuns(), now());
         if(transition.changed()) eventPublisher.publishEvent(new MatchFinalizedEvent(match.getId()));
         if(transition.outcome() != MatchStatusService.Outcome.REJECTED) endPolling(match);
+    }
+
+    //타석이 완전하지 않으면 true(확정 보류, 다음 폴링에서 재검사). 한도를 넘으면 ERROR 로그를 남기고 확정
+    //(승패는 공식 최종 점수로 정해지므로 정산 금액에는 영향이 없고, 계속 보류하면 베팅이 PENDING에 묶임)
+    private boolean holdIncompleteFinal(Matches match, MlbGameState state){
+        List<String> problems = saveMatchService.findAtBatProblems(match.getId(), match.getGamePk(), state.homeRuns(), state.awayRuns());
+        if(problems.isEmpty()) return false;
+
+        Instant now = clock.instant();
+        Instant heldSince = finalHeldSince.computeIfAbsent(match.getId(), id -> now);
+        Duration limit = properties.getPlayInfo().getIncompleteFinalLimit();
+        if(Duration.between(heldSince, now).compareTo(limit) < 0){
+            log.warn("타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId={}, 보류 시작={}, 문제={}", match.getId(), heldSince, problems);
+            return true;
+        }
+        log.error("타석이 완전하지 않지만 보류 한도({})를 넘어 확정합니다. 타석 수동 확인 필요: matchId={}, gamePk={}, 문제={}",
+                limit, match.getId(), match.getGamePk(), problems);
+        return false;
     }
 
     private void cancelMatch(Matches match){
@@ -219,6 +241,7 @@ public class TotalMatchService {
 
     private void endPolling(Matches match){
         currentPlayCache.remove(match.getId());
+        finalHeldSince.remove(match.getId());
         eventPublisher.publishEvent(new MatchEndedPollingEvent(match.getId(), match.getGamePk()));
     }
 

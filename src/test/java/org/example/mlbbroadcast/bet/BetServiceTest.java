@@ -117,6 +117,15 @@ class BetServiceTest {
     }
 
     @Test
+    @DisplayName("취소된 경기는 시작 시각 전이라도 마감 (시각이 아니라 상태로 거절되는지)")
+    void closedWhenCanceledBeforeStart() {
+        when(matchesRepository.findById(4L)).thenReturn(Optional.of(BetTestFixtures.match(4L, MatchStatus.CANCELED, START)));
+
+        errorCode(() -> service.placeBet(7L, new PlaceBetRequest(4L, Side.HOME, 1_000)), ErrorCode.BET_CLOSED);
+        verifyNoInteractions(txManager);
+    }
+
+    @Test
     @DisplayName("이미 베팅한 경기는 트랜잭션 전에 거절")
     void duplicate() {
         when(betRepository.existsByMemberIdAndMatchId(7L, 1L)).thenReturn(true);

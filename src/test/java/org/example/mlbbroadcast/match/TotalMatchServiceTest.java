@@ -36,6 +36,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -72,6 +73,7 @@ class TotalMatchServiceTest {
         properties.getPlayInfo().setMatchStartPollingLimit(Duration.ofHours(12));
         properties.getPlayInfo().setDelayBeforeStartLimit(Duration.ofHours(12));
         properties.getPlayInfo().setDelayInGameLimit(Duration.ofHours(6));
+        properties.getPlayInfo().setIncompleteFinalLimit(Duration.ofMinutes(30));
         properties.getMlbApiRetry().setInitialDelay(Duration.ofSeconds(5));
         properties.getMlbApiRetry().setMaxDelay(Duration.ofSeconds(60));
         properties.getMlbApiRetry().setMaxAttempts(5);
@@ -347,6 +349,42 @@ class TotalMatchServiceTest {
         }
 
         @Test
+        @DisplayName("타석이 완전하지 않으면 확정을 보류하고, 완전해지면 확정한다")
+        void incompleteAtBatsThenComplete() {
+            Matches match = liveMatch();
+            apiFinal(3, 1);
+            when(saveMatchService.findAtBatProblems(MATCH_ID, GAME_PK, 3, 1)).thenReturn(List.of("누락"), List.of());
+
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+            verify(eventPublisher, never()).publishEvent(any(MatchFinalizedEvent.class));
+            verify(eventPublisher, never()).publishEvent(any(MatchEndedPollingEvent.class));
+
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.FINAL);
+            verify(eventPublisher).publishEvent(new MatchFinalizedEvent(MATCH_ID));
+        }
+
+        @Test
+        @DisplayName("타석이 계속 완전하지 않으면 처음 보류한 때부터 30분 뒤 확정한다 (29분 59초까지는 보류)")
+        void incompleteAtBatsUntilLimit() {
+            Matches match = liveMatch();
+            apiFinal(3, 1);
+            when(saveMatchService.findAtBatProblems(MATCH_ID, GAME_PK, 3, 1)).thenReturn(List.of("누락"));
+
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            clock.advance(Duration.ofMinutes(29).plusSeconds(59));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+
+            clock.advance(Duration.ofSeconds(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.FINAL);
+            assertThat(match.getWinSide()).isEqualTo(Side.HOME);
+            verify(eventPublisher).publishEvent(new MatchFinalizedEvent(MATCH_ID));
+        }
+
+        @Test
         @DisplayName("시작 전 취소/연기면 CANCELED + 이벤트 + 폴링 종료")
         void canceled() {
             Matches match = scheduledMatch();
@@ -361,16 +399,19 @@ class TotalMatchServiceTest {
         }
 
         @Test
-        @DisplayName("[10-14] 허용되지 않은 전이(LIVE -> CANCELED)는 거부하고 폴링을 유지한다")
-        void rejectedTransition() {
+        @DisplayName("경기 중 취소(LIVE -> CANCELED)도 CANCELED + 이벤트 1회 + 폴링 종료, 점수 확정은 하지 않는다")
+        void canceledWhileLive() {
             Matches match = liveMatch();
             apiStatus("Final", "Cancelled");
 
             service.checkMatchStatus(MATCH_ID, GAME_PK);
 
-            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
-            verify(eventPublisher, never()).publishEvent(any(MatchCanceledEvent.class));
-            verify(eventPublisher, never()).publishEvent(any(MatchEndedPollingEvent.class));
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.CANCELED);
+            assertThat(match.getEndedTime()).isNotNull();
+            assertThat(match.getWinSide()).isNull();
+            verify(eventPublisher).publishEvent(new MatchCanceledEvent(MATCH_ID));
+            verify(eventPublisher).publishEvent(new MatchEndedPollingEvent(MATCH_ID, GAME_PK));
+            verify(eventPublisher, never()).publishEvent(any(MatchFinalizedEvent.class));
         }
 
         @Test

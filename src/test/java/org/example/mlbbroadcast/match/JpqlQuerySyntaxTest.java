@@ -66,6 +66,7 @@ class JpqlQuerySyntaxTest {
     @DisplayName("조회 쿼리")
     @ValueSource(strings = {
             "SELECT m.atBatIndex FROM MatchplayLog m WHERE m.matchId = :matchId",
+            "SELECT COUNT(m) AS count, MIN(m.atBatIndex) AS first, MAX(m.atBatIndex) AS last FROM MatchplayLog m WHERE m.matchId = :matchId",
             "SELECT m.gamePk FROM Matches m where m.gamePk IN :game_pk",
             "SELECT m FROM Matches m WHERE m.id = :id",
             "SELECT m.id FROM Matches m WHERE m.matchStatus IN :statuses AND m.endedTime >= :from AND m.endedTime <= :to",
