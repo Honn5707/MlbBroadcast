@@ -322,7 +322,8 @@ sequenceDiagram
 - 베팅 수정 도메인 분리
 - **(변경: 추가)** 가입 보너스(SIGNUP_BONUS)·충전(CHARGE): 현재 회원 코인 초기값이 0이라 베팅할 수 없음
 - **(변경: 추가)** FAILED Bet 수동 처리 도구(관리자 API 또는 운영 스크립트)
-- **(변경: 추가)** 동시성 통합 테스트(실제 MySQL, Testcontainers): 락 대기·타임아웃·이중 정산 방지를 실제 DB로 검증
+- ~~동시성 통합 테스트(실제 MySQL, Testcontainers)~~ 완료 (`BetDatabaseIntegrationTest`, `BetLockTimeoutIntegrationTest`)
+- 외부 API 장애가 길어져 PENDING이 오래 유지될 때 운영자 알림
 
 ## 8. 설계 검토 결과 (2026-11-20)
 
@@ -358,3 +359,17 @@ sequenceDiagram
 - 보정 스캔 범위(2일)를 지나도 PENDING/ERROR인 Bet 처리: 현재는 더 이상 스캔하지 않음
 - FAILED Bet의 처리 주체·절차
 - 락 타임아웃 3초가 매치 시스템의 경기 락에도 적용되는 것(기본 50초 → 3초) 확인. 경기 락 트랜잭션은 DB 작업만 해서 짧으므로 문제는 없을 것으로 봄
+
+## 9. E2E 검증 결과 (2026-12-21, 가상 MLB API)
+
+실제 앱·MySQL·Redis를 띄우고 베팅부터 정산까지 확인했다. 기대값은 이 문서의 규칙으로 손으로 계산했다. 상세: `statsapi-sim/docs/E2E.md`
+
+| 상황 | 결과 |
+|---|---|
+| 홈 승 / 원정 승 / 무승부 | 배율, 지급액, 환불액, 회원별 잔액 일치 |
+| 시작 시각 취소 / 경기 중 취소 | 전원 CANCELED, 전액 환불. 보정 스캔과 앱 재시작 후에도 중복 환불 없음 |
+| API 오류 후 복구 | 오류 중 정산 없음, 복구 후 1회 정산 |
+| API 오류 지속 (종료 후 15분) | PENDING 유지, FAILED로 바뀌지 않음 |
+
+- 경기 중 취소(LIVE → CANCELED)는 매치 시스템에서 허용하도록 바꿨다. 이전에는 거부되어 베팅이 PENDING에 묶였다.
+- API 오류로는 FAILED가 되지 않는다. FAILED는 종료된 경기의 보정이 4회 실패했을 때만 된다(6장).

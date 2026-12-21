@@ -1,0 +1,24 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-21T09:31:51.027Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-21T09:31:51.029Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-21T09:31:51.562Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
+2026-12-21T09:31:51.567Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-21T09:31:51.567Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-21T09:31:51.575Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 512 ms
+2026-12-21T09:31:51.614Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=CANCELED, cancelAfter=PT0S, faultType=null, windows=[]]
+2026-12-21T09:31:51.617Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-21T09:33:52Z, 종료 예정=2026-12-21T09:38:20Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
+2026-12-21T09:31:51.918Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-21T09:31:51.952Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
+2026-12-21T09:31:51.956Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 1.21 seconds (process running for 1.562)
+2026-12-21T09:31:55.467Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-21T09:31:55.467Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-21T09:31:55.468Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms

@@ -1,6 +1,5 @@
 package com.statsapisim.response;
 
-import com.statsapisim.game.GameStatus;
 import com.statsapisim.roster.Position;
 import com.statsapisim.roster.SimPlayer;
 import com.statsapisim.roster.SimTeam;
@@ -95,8 +94,9 @@ final class Json {
     }
 
     //승인된 표(B): abstractGameState / codedGameState / detailedState / statusCode / abstractGameCode
-    static void status(ObjectNode status, GameStatus gameStatus){
-        String[] codes = switch (gameStatus){
+    //취소: MLB 공식 상태 목록(/api/v1/gameStatus)의 Postponed 값. 실제 취소 경기 응답 전체로는 검증하지 못함
+    static void status(ObjectNode status, GameView view){
+        String[] codes = view.canceled() ? new String[]{"Final", "D", "Postponed", "DO", "F"} : switch (view.status()){
             case SCHEDULED -> new String[]{"Preview", "S", "Scheduled", "S", "P"};
             case LIVE -> new String[]{"Live", "I", "In Progress", "I", "L"};
             case FINAL -> new String[]{"Final", "F", "Final", "F", "F"};

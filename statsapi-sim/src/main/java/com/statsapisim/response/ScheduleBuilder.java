@@ -31,7 +31,7 @@ final class ScheduleBuilder {
             root.set("dates", F.arrayNode());
             return root;
         }
-        int inProgress = view.status() == GameStatus.LIVE ? 1 : 0;
+        int inProgress = view.status() == GameStatus.LIVE && !view.canceled() ? 1 : 0;
         totals(root, 1, inProgress);
 
         ObjectNode day = obj(templates.schedule().get("dates").get(0).deepCopy());
@@ -63,7 +63,7 @@ final class ScheduleBuilder {
         game.put("season", date.substring(0, 4));
         game.put("gameDate", Json.seconds(view.game().startTime()));
         game.put("officialDate", date);
-        Json.status(obj(game.get("status")), view.status());
+        Json.status(obj(game.get("status")), view);
 
         boolean fin = view.status() == GameStatus.FINAL;
         ObjectNode teams = obj(game.get("teams"));

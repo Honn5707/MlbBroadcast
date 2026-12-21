@@ -1,0 +1,33 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-21T09:44:58.547Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-21T09:44:58.549Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-21T09:44:59.196Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
+2026-12-21T09:44:59.202Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-21T09:44:59.202Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-21T09:44:59.210Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 633 ms
+2026-12-21T09:44:59.251Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=FAULT, cancelAfter=PT0S, faultType=MISSING_SCORE, windows=[Window[target=LIVE, start=PT4M28S, duration=PT2M30S]]]
+2026-12-21T09:44:59.254Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-21T09:47:00Z, 종료 예정=2026-12-21T09:51:28Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
+2026-12-21T09:44:59.534Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-21T09:44:59.558Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
+2026-12-21T09:44:59.561Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 1.303 seconds (process running for 1.68)
+2026-12-21T09:45:02.965Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-21T09:45:02.967Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-21T09:45:02.972Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+2026-12-21T09:52:32.212Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 332초
+2026-12-21T09:52:42.337Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 342초
+2026-12-21T09:52:52.390Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 352초
+2026-12-21T09:53:02.446Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 362초
+2026-12-21T09:53:12.533Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 372초
+2026-12-21T09:53:22.595Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 382초
+2026-12-21T09:53:32.658Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-6] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 392초
+2026-12-21T09:53:42.698Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 402초
+2026-12-21T09:53:52.760Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_SCORE, target=LIVE, 경기 시작 후 412초

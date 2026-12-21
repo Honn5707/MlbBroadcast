@@ -14,6 +14,7 @@ public final class SimGame {
     private final SimulatedGame game;
     private final Instant createdAt;
     private final Instant startTime;
+    private final Instant cancelTime;   //취소 시나리오가 아니면 null
 
     public SimGame(SimConfig config, Clock clock){
         this(config, clock, GameSimulator.simulate(config));
@@ -21,11 +22,29 @@ public final class SimGame {
 
     //미리 계산한 경기를 직접 주입 (테스트/샘플 출력용)
     public SimGame(SimConfig config, Clock clock, SimulatedGame game){
+        this(config, clock, game, ScenarioPlan.normal());
+    }
+
+    public SimGame(SimConfig config, Clock clock, SimulatedGame game, ScenarioPlan plan){
         this.clock = clock;
         this.config = config;
         this.game = game;
         this.createdAt = clock.instant();
-        this.startTime = createdAt.plus(config.startDelay());
+        //소수 초를 없앰(초 단위 올림). gameDate는 초 단위라, 소수 초가 있으면 앱의 첫 상태 조회가 실제 시작보다 먼저 도착함
+        this.startTime = ceilToSecond(createdAt.plus(config.startDelay()));
+        this.cancelTime = plan.scenario() == Scenario.CANCELED ? startTime.plus(plan.cancelAfter()) : null;
+        if(cancelTime != null && !cancelTime.isBefore(endTime()))
+            throw new IllegalArgumentException("SIM_CANCEL_AFTER_SEC는 경기 종료 전이어야 합니다: 취소=" + cancelTime + ", 종료=" + endTime());
+    }
+
+    static Instant ceilToSecond(Instant instant){
+        Instant floor = instant.truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        return floor.equals(instant) ? instant : floor.plusSeconds(1);
+    }
+
+    //취소 시각 (취소 시나리오가 아니면 null)
+    public Instant cancelTime(){
+        return cancelTime;
     }
 
     public Instant createdAt(){

@@ -1,4 +1,4 @@
-# 엔드포인트별 변동 필드 표 (초안)
+# 엔드포인트별 변동 필드 표
 
 기준 녹화본: `src/main/resources/recorded/` — gamePk 823570, 2026-09-20 PHI(143) @ NYM(121), Final 7:2 (fields 파라미터 없이 녹화).
 `schedule.json`만 같은 날짜의 전체 일정(15경기).

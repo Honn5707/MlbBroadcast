@@ -1,0 +1,39 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-21T10:45:23.579Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-21T10:45:23.583Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-21T10:45:24.214Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
+2026-12-21T10:45:24.227Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-21T10:45:24.228Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-21T10:45:24.249Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 615 ms
+2026-12-21T10:45:24.327Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=FAULT, cancelAfter=PT0S, faultType=HTTP_5XX, windows=[Window[target=PLAY_BY_PLAY, start=PT2M, duration=PT1M], Window[target=LIVE, start=PT4M28S, duration=PT2M30S]]]
+2026-12-21T10:45:24.333Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-21T10:47:25Z, 종료 예정=2026-12-21T10:51:53Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
+2026-12-21T10:45:24.690Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-21T10:45:24.720Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
+2026-12-21T10:45:24.724Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 1.553 seconds (process running for 2.252)
+2026-12-21T10:45:27.559Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-21T10:45:27.559Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-21T10:45:27.562Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-21T10:49:26.334Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=PLAY_BY_PLAY, 경기 시작 후 121초
+2026-12-21T10:49:36.392Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=PLAY_BY_PLAY, 경기 시작 후 131초
+2026-12-21T10:49:46.410Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=PLAY_BY_PLAY, 경기 시작 후 141초
+2026-12-21T10:49:56.424Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=PLAY_BY_PLAY, 경기 시작 후 151초
+2026-12-21T10:50:06.443Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-6] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=PLAY_BY_PLAY, 경기 시작 후 161초
+2026-12-21T10:50:16.459Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=PLAY_BY_PLAY, 경기 시작 후 171초
+2026-12-21T10:52:57.284Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 332초
+2026-12-21T10:53:07.313Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 342초
+2026-12-21T10:53:17.347Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 352초
+2026-12-21T10:53:27.402Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 362초
+2026-12-21T10:53:37.444Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 372초
+2026-12-21T10:53:47.487Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 382초
+2026-12-21T10:53:57.517Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 392초
+2026-12-21T10:54:07.683Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 402초
+2026-12-21T10:54:17.733Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=HTTP_5XX, target=LIVE, 경기 시작 후 412초

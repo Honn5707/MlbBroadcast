@@ -53,7 +53,7 @@ final class LiveBuilder {
         datetime.put("dayNight", DateFields.dayNight(view.game().startTime()));
         datetime.put("time", DateFields.time(view.game().startTime()));
         datetime.put("ampm", DateFields.ampm(view.game().startTime()));
-        Json.status(obj(gameData.get("status")), view.status());
+        Json.status(obj(gameData.get("status")), view);
 
         ObjectNode players = F.objectNode();
         JsonNode templatePlayers = gameData.get("players");

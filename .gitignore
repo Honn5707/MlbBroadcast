@@ -42,3 +42,7 @@ out/
 .env
 *.env
 application-local.yml
+
+### macOS / Python ###
+.DS_Store
+__pycache__/

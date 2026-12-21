@@ -34,13 +34,18 @@ public final class GameView {
 
     private final SimGame game;
     private final GameSnapshot snapshot;
+    private final boolean canceled;
     private final Instant now;
     private final List<PlayView> plays;
 
     public GameView(SimGame game){
         this.game = game;
         this.now = game.clock().instant();
-        this.snapshot = game.snapshotAt(now);
+        //취소 후에는 취소 시각의 경기 내용에서 멈춤 (시작 시각에 취소되면 시작 전 상태 그대로)
+        Instant cancelTime = game.cancelTime();
+        this.canceled = cancelTime != null && !now.isBefore(cancelTime);
+        this.snapshot = !canceled ? game.snapshotAt(now)
+                : cancelTime.equals(game.startTime()) ? game.snapshotAt(cancelTime.minusNanos(1)) : game.snapshotAt(cancelTime);
         this.plays = buildPlays();
     }
 
@@ -60,7 +65,9 @@ public final class GameView {
 
     public SimGame game(){ return game; }
     public Instant now(){ return now; }
+    //경기 진행 상태 (취소 여부와 별개)
     public GameStatus status(){ return snapshot.status(); }
+    public boolean canceled(){ return canceled; }
     public Score score(){ return snapshot.score(); }
     public GameResult result(){ return snapshot.result(); }
     public List<PlayView> plays(){ return plays; }

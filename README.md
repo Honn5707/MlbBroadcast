@@ -15,30 +15,70 @@ MVP 단계에서는 모놀리식으로 개발하며, 트래픽 테스트를 거�
 | [인증/인가 (AuthSystem)](src/main/java/docs/design/AuthSystem/AuthSystem.md)                | JWT 인증/인가 정책, 에러 응답, ADR, 검증 결과 |
 | [매치 시스템 (MatchSystemDesign)](src/main/java/docs/design/MatchSystem/MatchSystemDesign.md) | MLB API 동기화, 경기 상태 전이, 폴링·저장 정책, 실시간 중계 API |
 | [베팅 시스템 (BetSystemDesign)](src/main/java/docs/design/Bet/BetSystemDesign.md)            | 베팅 상태, 베팅 생성·정산 시퀀스, 보정 스캔 |
+| [가상 MLB API (statsapi-sim)](statsapi-sim/docs/DESIGN.md)                                | 비시즌 검증용 가상 API 설계, 경기 모델, 설정 변수 |
+| [E2E 절차서](statsapi-sim/docs/E2E.md)                                                    | 정상·취소·오류 시나리오 실행 방법과 결과 |
+
+## 구현 현황
+
+| 기능 | 상태 |
+|---|---|
+| MLB API 동기화(팀, 선수, 일정), 경기 폴링, 타석·투구 저장 | ✅ |
+| 실시간 중계 (WebSocket/STOMP) | ✅ |
+| 베팅 생성, 정산, 환불, 보정 스캔 | ✅ |
+| 회원가입·로그인 (Google), JWT 인증 | ✅ (Kakao, Naver는 미구현) |
+| 비시즌 검증용 가상 MLB API (`statsapi-sim`) | ✅ |
+| 최애 선수 | 🔶 테이블만 있음, API 없음 |
+| 코인 충전, 가입 보너스 | ⬜ 신규 회원의 코인이 0이라 아직 베팅할 수 없음 |
+| 경기별 채팅, POG, 뱃지, 코인 상점 | ⬜ 계획 |
 
 ## 주요 기능
 
 ### 실시간 경기 중계
-- 경기 상태(예정/진행중/지연/종료/취소), 이닝, 득점, 타석·투구 이벤트 업데이트
-- WebSocket(STOMP) 기반 실시간 전송
-- 경기별 채팅 시스템
-
-### 최애 선수 시스템
-- 최애 선수를 지정 가능 (최대 3명)
-- 가장 최애가 많은 선수는 메인 페이지에 표시
+- 경기 상태(예정/진행중/지연/종료/취소), 현재 타석과 투구 이벤트를 10초 주기로 조회해 WebSocket(STOMP)으로 전송
+- 타석은 끝난 뒤 DB에 저장. 폴링 사이에 지나간 타석은 전송되지 않을 수 있지만 DB에는 모두 저장된다
+- 종료를 확정하기 전에 타석이 빠짐없이 저장되었는지 검사한다. 불완전하면 최대 30분 동안 확정을 미룬다
 
 ### 베팅
-- 경기 단위로 "승리 팀 맞히기" 형태
-- 베팅 가능 시점: 경기 전 ~ 경기 시작 후 최대 8이닝 전. 진행된 이닝에 따라 포인트 지급량 감소 (경기 시작 전에만 가능하도록 변경할지 검토 중)
-- 최애 선수가 POG(Player Of Game)로 선정되면 추가 포인트 및 해당 경기 뱃지 획득
-- POG는 경기 결과를 OpenAI로 분석하여 선정
+- 경기 단위 "승리 팀 맞히기". **경기 시작 전까지만** 가능하고, 한 경기에 한 번만 베팅할 수 있다
+- 금액: 100 ~ 10,000 코인. 베팅하는 시점에 코인을 차감한다
 
-### 정산 및 보상 (코인)
-- 경기 종료(FINAL) 확정 시점 기준으로 승/패 판정
-- 적중 시 코인 지급, 실패 시 코인 차감, 경기 취소 시 환불
+### 정산
+- 경기 종료(FINAL)를 확정하면 자동으로 정산한다
+- 적중: `베팅액 × 배율` 지급. 배율 = `2.05 − (승리 팀 베팅 합 / 전체 베팅 합)`, 1.05 ~ 2.05
+- 경기 취소(진행 중 취소 포함)나 무승부: 전액 환불
+- 정산이 누락되면 1분 주기의 보정 스캔이 다시 처리한다
 
-### 코인 사용
-- 칭호, 프로필 아이콘, 마이페이지 치장 아이템 등 구매
+### 계획 중인 기능
+- 최애 선수 지정(최대 3명)과 인기 선수 표시, 경기별 채팅
+- POG(Player Of Game) 선정과 추가 보상, 코인으로 칭호·아이콘 구매
+
+## 실행 방법
+
+필요한 것: Docker, Java 21 (E2E 스크립트는 Python 3)
+
+```bash
+cp .env.example .env        # 값 채우기 (DB, JWT_SECRET, Google OAuth)
+
+# 실제 MLB API 사용 (http://localhost:8080)
+docker compose --profile main up -d --build
+
+# 가상 MLB API 사용 (앱 http://localhost:8090, 가상 API http://localhost:9000/statsapi-sim)
+docker compose --profile sim down && docker compose --profile sim up -d --build
+```
+
+- sim은 시작할 때마다 빈 DB와 시드 데이터로 시작하고, 5분 뒤 시작하는 가상 경기 1개를 만든다
+- sim용 토큰 발급: `python3 -I statsapi-sim/e2e/sim_token.py 1`
+
+## 테스트
+
+```bash
+./gradlew test                                                    # 메인 앱 (Docker 필요: Testcontainers MySQL)
+(cd statsapi-sim && ./gradlew test)                               # 가상 MLB API
+python3 -I statsapi-sim/e2e/run_scenarios.py --all --parallel 3   # 취소·오류 E2E (약 1시간, 이미지 빌드 후)
+```
+
+- E2E로 정상 경기, 결과별 정산(홈 승/원정 승/무승부), 취소, API 오류를 검증했다. 결과는 [E2E 절차서](statsapi-sim/docs/E2E.md#실행-결과) 참고
+- 알려진 실패 1건: `MlbBroadcastApplicationTests`. 테스트(`org.example`)와 앱(`com.mlbbroadcast`)의 패키지가 달라 설정 클래스를 찾지 못한다
 
 ## ERD
 
@@ -251,6 +291,14 @@ src/main/java
 │   ├── common           # 여러 도메인이 공유하는 타입 (Side, PlayerPosition)
 │   └── util             # 토큰 발급, Redis 유틸
 └── docs/design          # 시스템별 설계 문서
+```
+
+```
+statsapi-sim             # 비시즌 검증용 가상 MLB API (별도 Gradle 프로젝트, 운영 이미지에 포함하지 않음)
+├── src                  # 경기 시뮬레이터, 응답 생성, 취소·오류 시나리오
+├── seed                 # sim DB 시드 (팀, 선수, 테스트 회원)
+├── e2e                  # E2E 스크립트와 결과
+└── docs                 # 설계, E2E 절차, 변동 필드 표
 ```
 
 ## ADR (전체 공통)

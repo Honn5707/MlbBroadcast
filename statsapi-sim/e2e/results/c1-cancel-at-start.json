@@ -1,0 +1,232 @@
+{
+  "name": "c1-cancel-at-start",
+  "config": {
+    "SIM_SCENARIO": "CANCELED",
+    "SIM_CANCEL_AFTER_SEC": "0",
+    "statusCheckSec": 300
+  },
+  "startedAt": "2026-12-21T09:31:49.947441+00:00",
+  "invariants": {
+    "1. 잔액 = 거래 합계": [],
+    "2. 종료 경기에 PENDING/ERROR 없음": [],
+    "3. BET_PLACED 1건(-베팅액)": [],
+    "4. WON이면 BET_REWARD 1건": [],
+    "5. CANCELED/NONE이면 BET_REFUND 1건(베팅액)": [],
+    "6. LOST면 지급/환불 없음": [],
+    "7. 미종료 경기에 지급/환불/정산 없음": [],
+    "8. ended_time은 종료 경기에만": []
+  },
+  "checks": [
+    {
+      "item": "베팅",
+      "name": "시작 전 베팅 시간 확보",
+      "pass": true,
+      "detail": "96초",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-1 HOME 3000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-2 VISIT 5000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-3 HOME 1000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-4 VISIT 2500",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-5 HOME 1000",
+      "pass": true,
+      "detail": "기대=(400, 'LACK_COIN'), 실제=(400, 'LACK_COIN')",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-6 HOME 10000",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-6 HOME 200",
+      "pass": true,
+      "detail": "기대=(409, 'BET_ALREADY_PLACED'), 실제=(409, 'BET_ALREADY_PLACED')",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-7 VISIT 100",
+      "pass": true,
+      "detail": "기대=OK, 실제=OK",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-8 HOME 50",
+      "pass": true,
+      "detail": "기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')",
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "sim-8 HOME 10001",
+      "pass": true,
+      "detail": "기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')",
+      "causeIfFail": null
+    },
+    {
+      "item": "경기",
+      "name": "CANCELED 전이, ended_time = 감지 시각(취소 후 0~75초)",
+      "pass": true,
+      "detail": "취소 0.160487초 후, ended_time=2026-12-21 09:33:52.160487",
+      "causeIfFail": null
+    },
+    {
+      "item": "경기",
+      "name": "점수/승리팀 없음",
+      "pass": true,
+      "detail": [
+        "NULL",
+        "NULL",
+        "NULL"
+      ],
+      "causeIfFail": null
+    },
+    {
+      "item": "경기",
+      "name": "취소 전 LIVE 여부",
+      "pass": true,
+      "detail": "real_started_time=NULL",
+      "causeIfFail": null
+    },
+    {
+      "item": "정산",
+      "name": "취소 직후: 베팅 상태/잔액/지급·환불 건별 금액/배율",
+      "pass": true,
+      "detail": "합계 잔액=69500, 환불 6건, 지급 0건",
+      "causeIfFail": null
+    },
+    {
+      "item": "정산",
+      "name": "취소 직후: settled_at 6건",
+      "pass": true,
+      "detail": 6,
+      "causeIfFail": null
+    },
+    {
+      "item": "베팅",
+      "name": "취소 후 신규 베팅 거절",
+      "pass": true,
+      "detail": [
+        409,
+        "BET_CLOSED"
+      ],
+      "causeIfFail": null
+    },
+    {
+      "item": "정산",
+      "name": "보정 스캔 후: 베팅 상태/잔액/지급·환불 건별 금액/배율",
+      "pass": true,
+      "detail": "합계 잔액=69500, 환불 6건, 지급 0건",
+      "causeIfFail": null
+    },
+    {
+      "item": "정산",
+      "name": "보정 스캔 후: settled_at 6건",
+      "pass": true,
+      "detail": 6,
+      "causeIfFail": null
+    },
+    {
+      "item": "정산",
+      "name": "앱 재시작 후: 베팅 상태/잔액/지급·환불 건별 금액/배율",
+      "pass": true,
+      "detail": "합계 잔액=69500, 환불 6건, 지급 0건",
+      "causeIfFail": null
+    },
+    {
+      "item": "정산",
+      "name": "앱 재시작 후: settled_at 6건",
+      "pass": true,
+      "detail": 6,
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "1. 잔액 = 거래 합계",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "2. 종료 경기에 PENDING/ERROR 없음",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "3. BET_PLACED 1건(-베팅액)",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "4. WON이면 BET_REWARD 1건",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "5. CANCELED/NONE이면 BET_REFUND 1건(베팅액)",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "6. LOST면 지급/환불 없음",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "7. 미종료 경기에 지급/환불/정산 없음",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "8. ended_time은 종료 경기에만",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    }
+  ],
+  "pass": true
+}

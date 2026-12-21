@@ -1,0 +1,26 @@
+[18:14:05] PASS [베팅] 시작 전 베팅 시간 확보: 96초
+[18:14:05] PASS [베팅] sim-1 HOME 3000: 기대=OK, 실제=OK
+[18:14:05] PASS [베팅] sim-2 VISIT 5000: 기대=OK, 실제=OK
+[18:14:05] PASS [베팅] sim-3 HOME 1000: 기대=OK, 실제=OK
+[18:14:05] PASS [베팅] sim-4 VISIT 2500: 기대=OK, 실제=OK
+[18:14:05] PASS [베팅] sim-5 HOME 1000: 기대=(400, 'LACK_COIN'), 실제=(400, 'LACK_COIN')
+[18:14:05] PASS [베팅] sim-6 HOME 10000: 기대=OK, 실제=OK
+[18:14:05] PASS [베팅] sim-6 HOME 200: 기대=(409, 'BET_ALREADY_PLACED'), 실제=(409, 'BET_ALREADY_PLACED')
+[18:14:05] PASS [베팅] sim-7 VISIT 100: 기대=OK, 실제=OK
+[18:14:05] PASS [베팅] sim-8 HOME 50: 기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')
+[18:14:05] PASS [베팅] sim-8 HOME 10001: 기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')
+[18:15:43] PASS [베팅] 시작 직후 베팅 거절: (409, 'BET_CLOSED')
+[18:35:12] PASS [오류 중] LIVE 유지 / PENDING 6건 / 지급·환불·정산 0건 / ended_time 없음: 210회 확인, 위반 0회 []
+[18:35:12] PASS [주입] LIVE에 오류가 실제로 전달됨: 84회
+[18:35:12] PASS [지속 오류] FAILED/ERROR 전이 없음, retry_count 0: {1: 'PENDING', 2: 'PENDING', 3: 'PENDING', 4: 'PENDING', 6: 'PENDING', 7: 'PENDING'}, retry=0
+[18:35:13] PASS [정산] 종료 15분 후: 베팅 상태/잔액/지급·환불 건별 금액/배율: 합계 잔액=47900, 환불 0건, 지급 0건
+[18:35:13] PASS [정산] 종료 15분 후: settled_at 0건: 0
+[18:35:13] PASS [불변식] 1. 잔액 = 거래 합계: 0행 
+[18:35:13] PASS [불변식] 2. 종료 경기에 PENDING/ERROR 없음: 0행 
+[18:35:13] PASS [불변식] 3. BET_PLACED 1건(-베팅액): 0행 
+[18:35:13] PASS [불변식] 4. WON이면 BET_REWARD 1건: 0행 
+[18:35:13] PASS [불변식] 5. CANCELED/NONE이면 BET_REFUND 1건(베팅액): 0행 
+[18:35:13] PASS [불변식] 6. LOST면 지급/환불 없음: 0행 
+[18:35:14] PASS [불변식] 7. 미종료 경기에 지급/환불/정산 없음: 0행 
+[18:35:14] PASS [불변식] 8. ended_time은 종료 경기에만: 0행 
+[18:35:16] 결과 p1-5xx-forever: PASS (25/25)

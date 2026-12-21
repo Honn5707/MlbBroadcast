@@ -46,7 +46,7 @@ PRE_START_BETS = [
     (8, 'HOME', 50, (400, 'BET_INVALID_AMOUNT')),
     (8, 'HOME', 10001, (400, 'BET_INVALID_AMOUNT')),
 ]
-LATE_BET = (9, 'HOME', 1000, (409, 'BET_CLOSED'))   # 시작 시각 직후, LIVE 감지 전
+LATE_BET = (9, 'HOME', 1000, (409, 'BET_CLOSED'))   # 시작 시각 직후
 
 
 def log(msg):
@@ -314,14 +314,14 @@ def main():
             checks.check(4, f'베팅 응답 잔액 sim-{member}', body.get('coinRemain') == exp_remain, f'기대={exp_remain}, 실제={body.get("coinRemain")}', '앱')
     report['bets'] = bet_log
 
-    # 시작 시각 직후, LIVE 감지 전 베팅 -> BET_CLOSED
+    # 시작 시각 직후 베팅 -> BET_CLOSED (시작 시각을 초 단위로 올린 뒤로는 LIVE가 바로 감지되어 '감지 전' 상황은 보장되지 않음)
     wait_until('시작 시각 경과', lambda: datetime.now(timezone.utc) >= scheduled + timedelta(seconds=2), 900, 0.5)
     db_status = sql(f'SELECT match_status FROM matches WHERE id={match_id}')[0][0]
     member, side, amount, expect = LATE_BET
     status, body = http('POST', APP + '/api/bets', {'matchId': match_id, 'betSide': side, 'amount': amount}, jwt_for(member))
     got = 'OK' if status == 200 else (status, body.get('errorCode') if isinstance(body, dict) else body)
-    checks.check(4, '시작 직후·LIVE 감지 전 베팅 거절', got == expect and db_status == 'SCHEDULED',
-                 f'기대={expect}, 실제={got}, 요청 시 DB 상태={db_status}', '앱' if db_status == 'SCHEDULED' else '설계(감지 시점)')
+    checks.check(4, '시작 직후 베팅 거절', got == expect,
+                 f'기대={expect}, 실제={got}, 요청 시 DB 상태={db_status}', '앱')
     if status == 200:
         placed.append((member, side, amount))
 

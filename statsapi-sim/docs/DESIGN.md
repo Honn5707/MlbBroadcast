@@ -69,7 +69,7 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
   - 이때(경기 시작 전) **경기 전체를 미리 시뮬레이션**해 둔다.
   - 응답은 미리 만든 데이터를 현재 시각 기준으로 잘라서 보여 준다.
 - 시간 흐름
-  - 경기 시작 시각은 `서버 시작 + SIM_START_DELAY_MIN분`이다.
+  - 경기 시작 시각은 `서버 시작 + SIM_START_DELAY_MIN분`을 **초 단위로 올린 값**이다. gameDate가 초 단위라, 소수 초가 있으면 앱의 첫 상태 조회가 실제 시작보다 먼저 도착해 LIVE 감지가 60초 늦어진다.
   - n번째 투구(1부터 셈)는 `경기 시작 + n × SIM_PITCH_INTERVAL_SEC초`에 던진다.
   - 타석과 이닝 사이에 쉬는 시간은 없다.
   - 마지막 투구 시각에 FINAL이 되고, 그 뒤로 계속 FINAL을 유지한다.
@@ -123,9 +123,23 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
 | SIM_OUT_RATE / SIM_HIT_RATE / SIM_HR_RATE | 0.80 / 0.18 / 0.02 | 타석 결과 확률. 합은 1.0이어야 하고, 아웃 확률은 0보다 커야 함(0이면 경기가 끝나지 않음) |
 | SIM_MIN_INNINGS / SIM_MAX_INNINGS | 9 / 13 | 정규 / 최대 이닝 |
 | SIM_SEED | 42 | 같은 시드면 같은 경기 |
-| SIM_SCENARIO | NORMAL | NORMAL / CANCELED / FAULT (동작은 6단계에서 구현) |
+| SIM_SCENARIO | NORMAL | NORMAL / CANCELED / FAULT. 아래 설명 참고 |
+| SIM_CANCEL_AFTER_SEC | 0 | CANCELED 전용. 경기 시작 몇 초 뒤에 취소할지(0 = 시작 시각). 경기 종료 전이어야 함 |
+| SIM_FAULT_TYPE | - | FAULT 전용(필수). HTTP_5XX / TIMEOUT / BROKEN_JSON / MISSING_SCORE / MISSING_STATUS / MISSING_PLAYS |
+| SIM_FAULT_TARGET | - | FAULT 전용(필수). LIVE(feed/live) / PLAY_BY_PLAY |
+| SIM_FAULT_START_SEC | - | FAULT 전용(필수). 경기 시작 몇 초 뒤부터 |
+| SIM_FAULT_DURATION_SEC | - | FAULT 전용(필수). 몇 초 동안. 0 = 끝나지 않음 |
 | SIM_FORCE_RESULT | RANDOM | HOME / VISIT / NONE / RANDOM. 아래 설명 참고 |
 | SIM_UPSTREAM_BASE_URL | `https://statsapi.mlb.com/api` | 고정 데이터 중계 대상(3-2) |
+
+**SIM_SCENARIO**
+
+- CANCELED: 취소 시각부터 MLB 공식 상태 목록(`/api/v1/gameStatus`)의 Postponed 값(`Final / D / Postponed / DO / F`)으로 응답하고, 경기 내용은 취소 시점에서 멈춘다. 실제 취소 경기의 응답 전체를 녹화해 검증하지는 못했다.
+- FAULT: 지정한 구간에 지정한 API의 응답을 망가뜨린다. TARGET / START / DURATION은 쉼표로 여러 구간을 지정할 수 있다(개수가 같아야 함).
+  - HTTP_5XX: 503 / TIMEOUT: 연결을 잡고 응답하지 않음 / BROKEN_JSON: 200, 본문 절반만 전송
+  - MISSING_SCORE: `runs` 제거 / MISSING_STATUS: `gameData.status` 제거 (LIVE 전용)
+  - MISSING_PLAYS: `allPlays` 제거 (PLAY_BY_PLAY 전용)
+- 다른 시나리오의 변수를 지정하면 시작을 거부한다.
 
 **SIM_FORCE_RESULT**
 
@@ -220,7 +234,7 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
 | 4-1 | 메인 앱 수비 DTO 결함 수정(`defense` 래퍼)과 회귀 테스트, 응답 DTO 구조 점검 | ✅ 완료                   |
 | 4 | 엔드포인트 5개와 응답 생성, 잔존 값 검사, 대표 응답 출력(`./gradlew exportSamples` → `samples/`), 메인 앱 계약 테스트(`SimContractTest`), SIM_* 환경변수 연결과 잘못된 값 시 시작 거부 | ✅ 완료                   |
 | 5 | sim 스택 연결, 정상 종료 시나리오 E2E (`docs/E2E.md`, `e2e/run_e2e.py`, 결과 `e2e/results/`) | ✅ 완료 (7회 실행 전부 통과) |
-| 6 | 시나리오 확장(취소, 오류) |                        |
+| 6 | 시나리오 확장(취소, 오류) (`e2e/run_scenarios.py`, 결과는 `docs/E2E.md`) | ✅ 완료 (11개 시나리오 통과) |
 
 ### 10. 알려진 한계
 
@@ -228,8 +242,9 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
 - `SIM_FORCE_RESULT=NONE`이면 13회까지 진행되어 경기 시간이 약 13분으로 길어진다.
 - 결과를 강제하면 실제로 쓰인 시드가 `SIM_SEED`와 다를 수 있다. 재현할 때는 같은 `SIM_SEED`와 `SIM_FORCE_RESULT` 조합을 쓴다.
 - 고정 데이터 중계는 실제 MLB API에 의존한다. 가상 서버가 인터넷에 연결되어 있어야 한다. **E2E 실행에도 인터넷 연결이 필요하다**(앱 기동 시 팀/선수 동기화가 중계를 거침).
-- 경기 시작 시각에 소수 초가 붙어(`서버 시작 + 지연`) 앱의 첫 상태 조회(초 단위로 잘린 gameDate 시각)가 항상 Preview를 받는다. 그래서 LIVE 감지가 약 60초 늦고, 그 사이 타석은 웹소켓으로 전송되지 않는다(DB에는 저장됨). [미결] 시작 시각을 초 단위로 올림할지
+- 진행 중 타석의 `about.endTime`(마지막 공개 투구 시각)과 `menOnBase`(현재 주자)는 실제 진행 중 응답으로 검증하지 못했다. 시즌 중 녹화해 확인한다.
 - ~~메인 앱 결함: `DefenseLocationResponse`가 linescore의 `defense` 래퍼를 반영하지 않아 수비 필드가 모두 null~~ → 4-1에서 메인 앱을 수정했다. 가상 서버는 녹화본 구조(`defense` 래퍼)대로 응답한다.
+- ~~메인 앱 결함: `allPlays`가 없는 종료 응답을 받으면 타석이 빠진 채 FINAL로 확정~~ → 메인 앱에 타석 완전성 검사를 추가해 해결했다(f6, f7로 확인).
 - 시즌이 시작되면 실제 경기 1~2개로 최종 확인한다.
 
 ---

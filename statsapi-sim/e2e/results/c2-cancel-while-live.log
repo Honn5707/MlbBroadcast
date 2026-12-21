@@ -1,0 +1,30 @@
+[18:14:09] PASS [베팅] 시작 전 베팅 시간 확보: 99초
+[18:14:09] PASS [베팅] sim-1 HOME 3000: 기대=OK, 실제=OK
+[18:14:09] PASS [베팅] sim-2 VISIT 5000: 기대=OK, 실제=OK
+[18:14:09] PASS [베팅] sim-3 HOME 1000: 기대=OK, 실제=OK
+[18:14:09] PASS [베팅] sim-4 VISIT 2500: 기대=OK, 실제=OK
+[18:14:09] PASS [베팅] sim-5 HOME 1000: 기대=(400, 'LACK_COIN'), 실제=(400, 'LACK_COIN')
+[18:14:09] PASS [베팅] sim-6 HOME 10000: 기대=OK, 실제=OK
+[18:14:09] PASS [베팅] sim-6 HOME 200: 기대=(409, 'BET_ALREADY_PLACED'), 실제=(409, 'BET_ALREADY_PLACED')
+[18:14:09] PASS [베팅] sim-7 VISIT 100: 기대=OK, 실제=OK
+[18:14:09] PASS [베팅] sim-8 HOME 50: 기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')
+[18:14:09] PASS [베팅] sim-8 HOME 10001: 기대=(400, 'BET_INVALID_AMOUNT'), 실제=(400, 'BET_INVALID_AMOUNT')
+[18:22:52] PASS [경기] CANCELED 전이, ended_time = 감지 시각(취소 후 0~340초): 취소 302.317062초 후, ended_time=2026-12-21 09:22:51.317062
+[18:22:52] PASS [경기] 점수/승리팀 없음: ['NULL', 'NULL', 'NULL']
+[18:22:52] PASS [경기] 취소 전 LIVE 여부: real_started_time=2026-12-21 09:15:49.133695
+[18:22:56] PASS [정산] 취소 직후: 베팅 상태/잔액/지급·환불 건별 금액/배율: 합계 잔액=69500, 환불 6건, 지급 0건
+[18:22:56] PASS [정산] 취소 직후: settled_at 6건: 6
+[18:22:56] PASS [베팅] 취소 후 신규 베팅 거절: (409, 'BET_CLOSED')
+[18:29:53] PASS [정산] 보정 스캔 후: 베팅 상태/잔액/지급·환불 건별 금액/배율: 합계 잔액=69500, 환불 6건, 지급 0건
+[18:29:53] PASS [정산] 보정 스캔 후: settled_at 6건: 6
+[18:31:34] PASS [정산] 앱 재시작 후: 베팅 상태/잔액/지급·환불 건별 금액/배율: 합계 잔액=69500, 환불 6건, 지급 0건
+[18:31:34] PASS [정산] 앱 재시작 후: settled_at 6건: 6
+[18:31:34] PASS [불변식] 1. 잔액 = 거래 합계: 0행 
+[18:31:34] PASS [불변식] 2. 종료 경기에 PENDING/ERROR 없음: 0행 
+[18:31:34] PASS [불변식] 3. BET_PLACED 1건(-베팅액): 0행 
+[18:31:34] PASS [불변식] 4. WON이면 BET_REWARD 1건: 0행 
+[18:31:34] PASS [불변식] 5. CANCELED/NONE이면 BET_REFUND 1건(베팅액): 0행 
+[18:31:34] PASS [불변식] 6. LOST면 지급/환불 없음: 0행 
+[18:31:34] PASS [불변식] 7. 미종료 경기에 지급/환불/정산 없음: 0행 
+[18:31:34] PASS [불변식] 8. ended_time은 종료 경기에만: 0행 
+[18:31:37] 결과 c2-cancel-while-live: PASS (29/29)

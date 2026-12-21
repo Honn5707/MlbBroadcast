@@ -1,5 +1,7 @@
 package com.statsapisim.web;
 
+import com.statsapisim.game.GameSimulator;
+import com.statsapisim.game.ScenarioPlan;
 import com.statsapisim.game.SimConfig;
 import com.statsapisim.game.SimGame;
 import com.statsapisim.game.SimulatedGame;
@@ -51,8 +53,24 @@ public class SimConfiguration {
     }
 
     @Bean
-    SimGame simGame(SimConfig config, Clock clock){
-        SimGame game = new SimGame(config, clock);
+    ScenarioPlan scenarioPlan(SimConfig config, Environment environment){
+        Map<String, String> values = new HashMap<>();
+        for(String key : ScenarioPlan.KEYS){
+            String value = environment.getProperty(key);
+            if(value != null) values.put(key, value);
+        }
+        try {
+            ScenarioPlan plan = ScenarioPlan.fromEnv(config.scenario(), values);
+            log.info("시나리오: {}", plan);
+            return plan;
+        } catch (IllegalArgumentException e){
+            throw new IllegalStateException("잘못된 SIM_* 설정으로 서버를 시작하지 않습니다: " + e.getMessage(), e);
+        }
+    }
+
+    @Bean
+    SimGame simGame(SimConfig config, Clock clock, ScenarioPlan plan){
+        SimGame game = new SimGame(config, clock, GameSimulator.simulate(config), plan);
         SimulatedGame simulated = game.game();
         log.info("가상 경기 생성: gamePk={}, 시작={}, 종료 예정={}, SIM_SEED={}, 사용 시드={}, SIM_FORCE_RESULT={}, 결과={}, 점수(홈:원정)={}:{}, 타석={}",
                 GameResponses.GAME_PK, game.startTime(), game.endTime(), config.seed(), simulated.seed(), config.forceResult(),

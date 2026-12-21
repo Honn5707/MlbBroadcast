@@ -1,0 +1,174 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-21T10:36:37.284Z  INFO 1 --- [MlbBroadcast] [           main] c.mlbbroadcast.MlbBroadcastApplication   : Starting MlbBroadcastApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-21T10:36:37.287Z  INFO 1 --- [MlbBroadcast] [           main] c.mlbbroadcast.MlbBroadcastApplication   : The following 1 profile is active: "sim"
+2026-12-21T10:36:38.217Z  INFO 1 --- [MlbBroadcast] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-21T10:36:38.218Z  INFO 1 --- [MlbBroadcast] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-21T10:36:38.308Z  INFO 1 --- [MlbBroadcast] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 86 ms. Found 14 JPA repository interfaces.
+2026-12-21T10:36:38.331Z  INFO 1 --- [MlbBroadcast] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-21T10:36:38.332Z  INFO 1 --- [MlbBroadcast] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-21T10:36:38.341Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.bet.BetRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.bet.settlement.BetSettlementRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.coin.CoinTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.match.repositories.LineUpRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.match.repositories.MatchPlaylogRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.match.repositories.MatchesRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.match.repositories.PlayEventRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.member.MembersRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.player.repository.FavoritePlayerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.player.repository.PlayerHitterRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.342Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.player.repository.PlayerMasterRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.343Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.player.repository.PlayerPitcherRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.343Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.team.TeamMasterRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.343Z  INFO 1 --- [MlbBroadcast] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.mlbbroadcast.team.TeamRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-21T10:36:38.343Z  INFO 1 --- [MlbBroadcast] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 6 ms. Found 0 Redis repository interfaces.
+2026-12-21T10:36:39.052Z  INFO 1 --- [MlbBroadcast] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-21T10:36:39.075Z  INFO 1 --- [MlbBroadcast] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-21T10:36:39.075Z  INFO 1 --- [MlbBroadcast] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-21T10:36:39.114Z  INFO 1 --- [MlbBroadcast] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1767 ms
+2026-12-21T10:36:39.350Z  INFO 1 --- [MlbBroadcast] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-21T10:36:39.390Z  INFO 1 --- [MlbBroadcast] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-21T10:36:39.713Z  INFO 1 --- [MlbBroadcast] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-21T10:36:39.737Z  INFO 1 --- [MlbBroadcast] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-21T10:36:40.052Z  INFO 1 --- [MlbBroadcast] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@63c88994
+2026-12-21T10:36:40.057Z  INFO 1 --- [MlbBroadcast] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-21T10:36:40.139Z  INFO 1 --- [MlbBroadcast] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://mysql-sim:3306/simmlbbroadcast]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 8.4.13
+	Default catalog/schema: simmlbbroadcast/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-21T10:36:41.245Z  INFO 1 --- [MlbBroadcast] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-21T10:36:41.319Z  INFO 1 --- [MlbBroadcast] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-21T10:36:41.387Z  INFO 1 --- [MlbBroadcast] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-21T10:36:43.785Z  WARN 1 --- [MlbBroadcast] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-21T10:36:44.692Z  INFO 1 --- [MlbBroadcast] [           main] .w.s.a.s.AnnotationActionEndpointMapping : Supporting [WS-Addressing August 2004, WS-Addressing 1.0]
+2026-12-21T10:36:44.710Z  INFO 1 --- [MlbBroadcast] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-21T10:36:44.787Z  INFO 1 --- [MlbBroadcast] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-12-21T10:36:44.788Z  INFO 1 --- [MlbBroadcast] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@3bdb5380]]
+2026-12-21T10:36:44.789Z  INFO 1 --- [MlbBroadcast] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-12-21T10:36:44.821Z  INFO 1 --- [MlbBroadcast] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-21T10:36:44.850Z  INFO 1 --- [MlbBroadcast] [           main] c.mlbbroadcast.MlbBroadcastApplication   : Started MlbBroadcastApplication in 7.91 seconds (process running for 9.235)
+2026-12-21T10:36:54.793Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.PlayerIdRemapService   : 선수 id 재매핑 완료: batter=0, pitcher=0, lineUp=0, hitterRecord=0, pitcherRecord=0
+2026-12-21T10:36:54.829Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-20: 경기일정 없음
+2026-12-21T10:36:54.913Z  INFO 1 --- [MlbBroadcast] [           main] com.mlbbroadcast.match.MatchScheduler    : 경기 폴링 등록: matchId=1, gamePk=990001, phase=WAITING_START
+2026-12-21T10:36:54.919Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-22: 경기일정 없음
+2026-12-21T10:36:54.923Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-23: 경기일정 없음
+2026-12-21T10:36:54.928Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-24: 경기일정 없음
+2026-12-21T10:36:54.931Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-25: 경기일정 없음
+2026-12-21T10:36:54.935Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-26: 경기일정 없음
+2026-12-21T10:36:54.938Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-27: 경기일정 없음
+2026-12-21T10:36:54.942Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-28: 경기일정 없음
+2026-12-21T10:36:54.946Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-29: 경기일정 없음
+2026-12-21T10:36:54.950Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-30: 경기일정 없음
+2026-12-21T10:36:54.956Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2026-12-31: 경기일정 없음
+2026-12-21T10:36:54.960Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2027-01-01: 경기일정 없음
+2026-12-21T10:36:54.964Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2027-01-02: 경기일정 없음
+2026-12-21T10:36:54.969Z  INFO 1 --- [MlbBroadcast] [           main] c.m.match.service.SaveMatchService       : 로그:2027-01-03: 경기일정 없음
+2026-12-21T10:36:54.982Z  INFO 1 --- [MlbBroadcast] [           main] com.mlbbroadcast.match.MatchScheduler    : 이미 폴링이 등록된 경기라 등록 거부: matㅇㅁㅇㅇㅇchId=1, gamePk=990001
+2026-12-21T10:36:54.983Z  INFO 1 --- [MlbBroadcast] [           main] com.mlbbroadcast.serverStartEvents       : 경기 폴링 복구 대상: 1건
+2026-12-21T10:36:55.188Z  INFO 1 --- [MlbBroadcast] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-21T10:36:55.188Z  INFO 1 --- [MlbBroadcast] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-21T10:36:55.199Z  INFO 1 --- [MlbBroadcast] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 10 ms
+2026-12-21T10:36:55.430Z  WARN 1 --- [MlbBroadcast] [nio-8080-exec-5] c.m.c.GlobalExceptionHandler             : BusinessException occurred: LACK_COIN
+2026-12-21T10:36:55.449Z  WARN 1 --- [MlbBroadcast] [nio-8080-exec-8] c.m.c.GlobalExceptionHandler             : BusinessException occurred: BET_ALREADY_PLACED
+2026-12-21T10:36:55.461Z  WARN 1 --- [MlbBroadcast] [io-8080-exec-10] c.m.c.GlobalExceptionHandler             : BusinessException occurred: BET_INVALID_AMOUNT
+2026-12-21T10:36:55.465Z  WARN 1 --- [MlbBroadcast] [nio-8080-exec-6] c.m.c.GlobalExceptionHandler             : BusinessException occurred: BET_INVALID_AMOUNT
+2026-12-21T10:37:44.755Z  INFO 1 --- [MlbBroadcast] [MessageBroker-1] o.s.w.s.c.WebSocketMessageBrokerStats    : WebSocketSession[0 current WS(0)-HttpStream(0)-HttpPoll(0), 0 total, 0 closed abnormally (0 connect failure, 0 send limit, 0 transport error)], stompSubProtocol[processed CONNECT(0)-CONNECTED(0)-DISCONNECT(0)], stompBrokerRelay[null], inboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], outboundChannel[pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 0], sockJsScheduler[pool size = 1, active threads = 1, queued tasks = 0, completed tasks = 0]
+2026-12-21T10:38:28.049Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] com.mlbbroadcast.match.MatchScheduler    : status 폴링 시작: matchId=1, gamePk=990001
+2026-12-21T10:38:28.117Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.MatchStatusService     : 경기 상태 전이: matchId=1, SCHEDULED -> LIVE
+2026-12-21T10:38:28.352Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] com.mlbbroadcast.match.MatchScheduler    : 타석 폴링 시작: matchId=1, gamePk=990001
+2026-12-21T10:38:28.377Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 새로 저장할 타석이 없음: matchId=1, 저장된 타석 수=0
+2026-12-21T10:38:28.378Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:38:30.086Z  WARN 1 --- [MlbBroadcast] [nio-8080-exec-1] c.m.c.GlobalExceptionHandler             : BusinessException occurred: BET_CLOSED
+2026-12-21T10:38:38.485Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:38:38.493Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:38:48.526Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:38:48.533Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:38:58.559Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:38:58.563Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:39:08.650Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:39:08.660Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:39:18.737Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:39:18.741Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:39:28.835Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:39:28.841Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:39:38.919Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:39:38.924Z  INFO 1 --- [MlbBroadcast] [taskScheduler-3] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:39:48.982Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:39:48.987Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:39:59.047Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:39:59.051Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:40:09.154Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:40:09.160Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:40:19.209Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:40:19.215Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:40:29.275Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:40:29.280Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:40:39.347Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:40:39.352Z  INFO 1 --- [MlbBroadcast] [taskScheduler-2] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:40:49.419Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:40:49.425Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:40:59.489Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:40:59.493Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:41:09.556Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:41:09.562Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:41:19.633Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:41:19.637Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:41:29.697Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:41:29.702Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:41:39.771Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:41:39.775Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:41:49.838Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:41:49.842Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:41:59.889Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:41:59.893Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:42:09.972Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:42:09.997Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:42:20.074Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:42:20.080Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:42:30.121Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:42:30.125Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:42:40.196Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:42:40.203Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:42:50.275Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:42:50.277Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:43:00.409Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:43:00.409Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 실시간 타석데이터를 전송하였습니다: gamePk= 990001 
+2026-12-21T10:44:00.719Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:44:00.767Z  WARN 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:44:10.837Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:44:10.851Z  WARN 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:44:20.995Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:44:21.009Z  WARN 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:44:31.065Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:44:31.073Z  WARN 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:44:41.153Z  INFO 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:44:41.169Z  WARN 1 --- [MlbBroadcast] [taskScheduler-4] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:44:51.248Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:44:51.261Z  WARN 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:45:01.369Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:45:01.386Z  WARN 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:45:11.473Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:45:11.489Z  WARN 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:45:21.603Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : 현재 갱신된 타석 데이터가 존재하지 않습니다.
+2026-12-21T10:45:21.626Z  WARN 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.TotalMatchService      : 타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId=1, 보류 시작=2026-12-21T10:44:00.767306346Z, 문제=[타석 목록이 비어 있음]
+2026-12-21T10:45:31.734Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.SaveMatchService       : playLog저장완료
+2026-12-21T10:45:31.756Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.match.service.MatchStatusService     : 경기 FINAL 확정: matchId=1, home=0, visit=3
+2026-12-21T10:45:31.760Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] c.m.m.websocket.EndedMatchDisconnector   : 종료된 경기 구독 해제 예약: matchId=1, PT10M 후
+2026-12-21T10:45:31.763Z  INFO 1 --- [MlbBroadcast] [taskScheduler-1] com.mlbbroadcast.match.MatchScheduler    : 폴링 종료: matchId=1, gamePk=990001
+2026-12-21T10:45:31.787Z  INFO 1 --- [MlbBroadcast] [          bet-1] c.m.bet.settlement.BetSettlementService  : 경기 정산 완료: matchId=1, 대상=6, 실패=0, correction=false

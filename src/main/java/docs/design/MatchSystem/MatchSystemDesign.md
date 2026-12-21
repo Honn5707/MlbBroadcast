@@ -119,13 +119,14 @@
 |---|---|
 | SCHEDULED | LIVE, DELAYED, CANCELED, **FINAL** |
 | DELAYED | LIVE, CANCELED, MATCH_SUSPENDED_UNKNOWN, **FINAL** |
-| LIVE | FINAL, DELAYED, MATCH_SUSPENDED_UNKNOWN |
+| LIVE | FINAL, DELAYED, MATCH_SUSPENDED_UNKNOWN, **CANCELED** |
 | MATCH_SUSPENDED_UNKNOWN | LIVE, FINAL, CANCELED (다음날 일정 동기화에서 재확인) |
 | FINAL, CANCELED | 없음 (종료 상태) |
 
 - **SCHEDULED → FINAL, DELAYED → FINAL 추가**: 6장 "서버 다운 중 끝난 경기 따라잡기"(LIVE를 관측하지 못하고 FINAL)와 5장 "지연 중 FINAL → 종료 로직"(콜드게임 등)을 위해 필요. `[확인 필요]`
 - 역행 금지. 허용되지 않은 전이는 코드에서 거부하고 로그를 남긴다. (`MatchStatusService`가 판단, 엔티티 `changeStatus`도 예외로 방어)
-    - 예: LIVE 중 CANCELED 응답 → 거부, 폴링 유지
+    - 예: LIVE 중 SCHEDULED로의 역행 → 거부, 폴링 유지
+- **LIVE → CANCELED 추가 (2026-12-21)**: 거부하면 베팅이 PENDING에 묶여 환불되지 않으므로 허용한다. 이미 저장된 타석은 유지하고, 점수·승리팀은 저장하지 않는다. 감지는 5분 무갱신 후 status 재확인 시점이다.
 - FINAL 판정 기준: **MLB API의 status가 최종 판단**이다. 5분 무갱신은 "상태 재확인 트리거"일 뿐 종료 판정이 아니다.
 
 ### 지연(DELAYED) 처리
@@ -169,6 +170,21 @@
 - 동점이면 `win_side = NONE`. `[확인 필요]`
 - FINAL 응답에 점수가 없거나 1번 타석 저장이 실패하면 확정을 보류하고 다음 폴링에서 재시도한다. (타석이 빠진 채 확정되면 이후 보완할 수 없으므로) `[확인 필요]`
 
+#### 타석 완전성 검사 (2026-12-21)
+1번(타석 저장)과 2번(FINAL 저장) 사이에 검사한다. FINAL 이후에는 타석을 보완하지 않으므로, 빠진 채 확정되는 것을 막는다.
+
+| # | 검사 | 대상 |
+|---|---|---|
+| 1 | `match_play_log`의 타석 번호가 0부터 이어지고 마지막 번호가 응답과 같음 | DB 쿼리 (`summarizeAtBats`) |
+| 2 | `allPlays`가 비어 있지 않고, 마지막 번호 = `currentPlay.atBatIndex` | 응답 |
+| 3 | 마지막 타석 직후 점수 = 최종 점수 | 응답 |
+| 4 | 마지막 타석이 3아웃이거나 홈팀 끝내기 | 응답 |
+
+- 통과하지 못하면 확정을 보류하고 다음 폴링에서 다시 검사한다 (WARN 로그).
+- 처음 보류한 때부터 **30분**(`default-properties.play-info.incomplete-final-limit`)이 지나면 ERROR 로그를 남기고 확정한다. 승패는 공식 최종 점수로 정해지고, 계속 보류하면 베팅이 PENDING에 묶이기 때문이다. 콜드게임은 4번에 걸릴 수 있어 이 한도로 처리된다.
+- 보류 시작 시각은 메모리에 있어 재시작하면 다시 센다. 최종 점수가 없는 경우는 이 한도와 무관하게 계속 보류한다.
+- 근거: 2026 시즌 12일치 종료 경기 179개에서 2~4번 위반 0건 (콜드게임은 표본에 없음).
+
 ### 서버 다운 중 끝난 경기 따라잡기
 - 구동 시 SCHEDULED/LIVE/DELAYED인 경기를 다시 등록한다. `시작 시각 < 현재`이면 즉시 status를 조회한다.
     - FINAL이면 전체 타석을 `atBatIndex` 기준으로 backfill 후 FINAL 확정 저장
@@ -180,6 +196,10 @@
 ### 10초 폴링 캐시
 - 저장소: 메모리(경기별 마지막 타석 데이터 + 마지막 변경 시각). 서버 재시작 시 유실되어도 된다.
 - 재시작 후 첫 응답은 DB에 저장된 `at_bat_index`와 비교해 갭이 있으면 backfill한다.
+
+### 외부 API 타임아웃 (2026-12-21)
+- 연결 3초, 응답 10초 (`spring.http.clients.connect-timeout / read-timeout`). 기본값은 무제한이라, 응답이 없으면 해당 경기 폴링이 멈춘다.
+- 폴링(현재 타석·status)은 다음 주기에 다시 조회하고, 그 외 호출은 아래 재시도 정책을 따른다.
 
 ### 외부 API 재시도 (현재 타석 조회·status 폴링 제외)
 - 재시도 대상: 타임아웃/연결 오류, 5xx, 429 (429는 `Retry-After`(초)가 백오프보다 길면 그 값을 따름)
@@ -254,6 +274,9 @@
 | 같은 배치 중복 실행 | JobLock이 건너뜀 |
 | 같은 타석 중복 저장 시도 | 저장된 index로 걸러냄 + UNIQUE로 방어, skip |
 | FINAL인데 점수 없음 / 타석 저장 실패 | 확정 보류, 다음 폴링에서 재시도 |
+| FINAL인데 타석이 불완전함 | 확정 보류, 30분 초과 시 ERROR 로그 후 확정 (6장 타석 완전성 검사) |
+| MLB API 응답 없음 | 연결 3초 / 응답 10초 후 실패 처리, 다음 폴링에서 재시도 |
+| 경기 중 취소 | LIVE → CANCELED, 베팅 환불 |
 | 허용되지 않은 상태 전이 | 거부 + WARN 로그, 폴링 유지 |
 | 서버 재시작 | restore + 따라잡기 로직 |
 | 상태 불명 한도 초과 | MATCH_SUSPENDED_UNKNOWN + 이벤트 |
@@ -280,6 +303,10 @@
 | 13 | 일정 API: 경기 없는 날 빈 배열, 잘못된 날짜 400, KST 경계 시각 경기 포함 여부 | 완료 (`MatchScheduleApiTest`) |
 | 14 | 허용되지 않은 상태 전이(FINAL → LIVE) 거부 | 완료 (`MatchStatusTest`, `MatchStatusServiceTest`) |
 | 15 | 종료된 경기 10분 뒤 구독 해제, 이후 신규 구독 거절 | 완료 (`EndedMatchDisconnectorTest`, `MatchSubscriptionInterceptorTest`) |
+| 16 | 경기 중 취소: LIVE → CANCELED, 이벤트 1회, 폴링 종료 | 완료 (`TotalMatchServiceTest`, E2E c2) |
+| 17 | 타석이 불완전하면 확정 보류, 완전해지면 확정, 30분 초과 시 확정 | 완료 (`AtBatCompletenessTest`, `TotalMatchServiceTest`, E2E f6/f7) |
+| 18 | 응답 없는 API 호출이 10초 후 끝남 | 완료 (`MlbApiTimeoutTest`, E2E f2) |
+| 19 | API 오류(5xx, 깨진 JSON, 점수/상태 누락) 중 확정하지 않고 복구 후 확정 | 완료 (E2E f1, f3~f5. `statsapi-sim/docs/E2E.md`) |
 
 ---
 
@@ -331,3 +358,6 @@
 - 2026-11-20: 베팅 시스템 연동 (docs/design/Bet/BetSystemDesign.md)
     - CANCELED 전이 시 ended_time 기록 (베팅 보정 스캔의 대상 조회 기준)
     - 비관적 락 대기 한도: 커넥션 단위 innodb_lock_wait_timeout 3초 (기본 50초). 경기 락(findByIdForUpdate)에도 동일 적용
+- 2026-12-21: 가상 MLB API(statsapi-sim) 검증 결과 반영
+    - LIVE → CANCELED 허용, 외부 API 타임아웃(연결 3초/응답 10초), FINAL 확정 전 타석 완전성 검사(보류 한도 30분) 추가
+    - 수비 위치 응답의 `defense` 래퍼 미반영 결함 수정
