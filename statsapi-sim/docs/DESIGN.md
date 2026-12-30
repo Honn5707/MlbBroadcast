@@ -208,10 +208,11 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
 |---|---|---|
 | 01 | `db/migration/V1__baseline_schema.sql` | 스키마 |
 | 02 | `db/migration/V2__bet_system_constraints.sql` | 베팅 정합성 제약과 `bet_settlement` |
+| 02 | `db/migration/V3__result_description_text.sql` | 타석 설명 컬럼을 TEXT로 변경 |
 | 03 | `statsapi-sim/seed/03_master_seed.sql` | 마스터 데이터 |
 
 - 시드를 다시 만들려면 `./statsapi-sim/seed/export-master-seed.sh`를 실행한다. main 프로필의 mysql이 떠 있어야 한다.
-- `db/migration`에 V3 이상이 추가되면 compose에도 같은 순서로 마운트를 추가해야 한다.
+- `db/migration`에 V4 이상이 추가되면 compose에도 같은 순서로 마운트를 추가해야 한다.
 - 앱이 기동할 때 팀/선수 동기화는 3-2 중계를 거쳐 실제 데이터로 갱신된다.
 
 ### 8. 검증 기준

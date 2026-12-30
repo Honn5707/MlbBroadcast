@@ -44,6 +44,8 @@ SCENARIOS = {
     'f6-missing-plays':    fault('MISSING_PLAYS', FAST, 'PLAY_BY_PLAY', str(END - 13), str(13 + FAST + 90)),
     # 타석 목록이 끝내 오지 않음: 보류 한도(여기서는 60초로 단축, 앱 기본 30분)를 넘으면 확정하고 정산
     'f7-missing-plays-forever': dict(fault('MISSING_PLAYS', FAST, 'PLAY_BY_PLAY', str(END - 13), '0'), kind='forced', hold=60),
+    # 40번 타석 저장이 계속 실패(DB CHECK 제약으로 재현): 전송과 종료 감지는 이어지고, 한도를 넘으면 확정하고 정산
+    'f8-save-keeps-failing': {'kind': 'forced', 'check': FAST, 'hold': 60, 'env': {'SIM_SCENARIO': 'NORMAL'}, 'fail_at_bat': 40},
 }
 
 # ---- 승인된 기대값 표 ----
@@ -203,6 +205,9 @@ def forced(sc, checks, report, mid, start, one):
     """경기 종료 후 마지막 갱신(최대 10초) + 재확인 주기에 첫 보류 -> hold초 뒤 확정. 그 전에는 정산 없음"""
     earliest = start + timedelta(seconds=END - 10 + sc['check'] + sc['hold'])
     latest = start + timedelta(seconds=END + 10 + sc['check'] + sc['hold'] + 40)
+    if 'fail_at_bat' in sc:
+        e2e.sh(['docker', 'exec', e2e.container('mysql-sim'), 'mysql', '-uroot', '-psim-root', 'simmlbbroadcast', '-e',
+                f"ALTER TABLE match_play_log ADD CONSTRAINT ck_e2e_fail_save CHECK (at_bat_index <> {sc['fail_at_bat']})"])
     bad = []
     while utcnow() < earliest - timedelta(seconds=2):
         if one()[0] != 'LIVE' or compare(money_state(mid), EXPECTED['unsettled']):
@@ -217,6 +222,9 @@ def forced(sc, checks, report, mid, start, one):
     settled(checks, mid, 'settled', '강제 확정 후')
     logs = subprocess.run(['docker', 'logs', e2e.container('app-sim')], capture_output=True, text=True).stdout
     checks.check('보류', '확정 보류 WARN, 강제 확정 ERROR 1건', '확정 보류' in logs and logs.count('보류 한도(') == 1, f"WARN {logs.count('FINAL 확정 보류')}건, ERROR {logs.count('보류 한도(')}건", '앱')
+    if 'fail_at_bat' in sc:
+        after = logs[logs.index('타석 저장 실패'):] if '타석 저장 실패' in logs else ''
+        checks.check('저장 실패', '저장이 실패한 뒤에도 실시간 전송이 이어짐', after.count('실시간 타석데이터를 전송') >= 8, f"실패 {logs.count('타석 저장 실패')}회, 이후 전송 {after.count('실시간 타석데이터를 전송')}회", '앱')
     report['savedAtBats'] = e2e.sql(f'SELECT COUNT(*) FROM match_play_log WHERE match_id={mid}')[0][0]
     invariants(checks, report)
 

@@ -50,11 +50,11 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
     class Schema {
 
         @Test
-        @DisplayName("V1(기준 스키마), V2(베팅 정합성 제약)가 모두 성공 적용되고, 엔티티 매핑과 일치(ddl-auto=validate로 컨텍스트 기동)")
+        @DisplayName("V1(기준 스키마), V2(베팅 정합성 제약), V3(타석 설명 TEXT)가 모두 성공 적용되고, 엔티티 매핑과 일치(ddl-auto=validate로 컨텍스트 기동)")
         void migrationsApplied() {
             List<Map<String, Object>> history = jdbc.queryForList(
                     "SELECT version, success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank");
-            assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2");
+            assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2", "3");
             assertThat(history).allSatisfy(row -> assertThat(((Number) toNumber(row.get("success"))).intValue()).isEqualTo(1));
         }
 

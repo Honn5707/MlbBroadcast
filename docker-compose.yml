@@ -54,8 +54,8 @@ services:
   # SimProfile 전용 MySQL: 데이터 디렉토리를 tmpfs(메모리)로 -> 시작/재시작마다 빈 DB에서 초기화 스크립트 실행
   # (mysql 이미지는 /var/lib/mysql을 VOLUME으로 선언해, 볼륨을 지정하지 않아도 익명 볼륨이 생겨 데이터가 남음.
   #  up --force-recreate도 익명 볼륨을 새 컨테이너로 옮겨 붙이므로, tmpfs로 덮어 데이터가 남지 않게 함)
-  # 초기화 순서(파일명 순): 01 스키마(V1) -> 02 베팅 제약(V2) -> 03 마스터 시드(team_master, player_master)
-  # db/migration에 V3 이상이 추가되면 여기에도 같은 순서로 마운트할 것
+  # 초기화 순서(파일명 순): 01 스키마(V1) -> 02 베팅 제약(V2), 타석 설명 TEXT(V3) -> 03 마스터 시드(team_master, player_master)
+  # db/migration에 V4 이상이 추가되면 여기에도 같은 순서로 마운트할 것
   mysql-sim:
     profiles: ["sim"]
     image: mysql:8.4
@@ -73,6 +73,7 @@ services:
     volumes:
       - ./src/main/resources/db/migration/V1__baseline_schema.sql:/docker-entrypoint-initdb.d/01_V1__baseline_schema.sql:ro
       - ./src/main/resources/db/migration/V2__bet_system_constraints.sql:/docker-entrypoint-initdb.d/02_V2__bet_system_constraints.sql:ro
+      - ./src/main/resources/db/migration/V3__result_description_text.sql:/docker-entrypoint-initdb.d/02_V3__result_description_text.sql:ro
       - ./statsapi-sim/seed/03_master_seed.sql:/docker-entrypoint-initdb.d/03_master_seed.sql:ro
       # sim 전용 테스트 회원 + 시작 잔액(CHARGE)
       - ./statsapi-sim/seed/04_sim_members.sql:/docker-entrypoint-initdb.d/04_sim_members.sql:ro

@@ -366,7 +366,7 @@ class TotalMatchServiceTest {
         }
 
         @Test
-        @DisplayName("타석이 계속 완전하지 않으면 처음 보류한 때부터 30분 뒤 확정한다 (29분 59초까지는 보류)")
+        @DisplayName("저장된 타석이 늘지 않은 채 완전하지 않으면 30분 뒤 확정한다 (29분 59초까지는 보류)")
         void incompleteAtBatsUntilLimit() {
             Matches match = liveMatch();
             apiFinal(3, 1);
@@ -382,6 +382,95 @@ class TotalMatchServiceTest {
             assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.FINAL);
             assertThat(match.getWinSide()).isEqualTo(Side.HOME);
             verify(eventPublisher).publishEvent(new MatchFinalizedEvent(MATCH_ID));
+        }
+
+        @Test
+        @DisplayName("경기 중 타석 저장이 계속 실패해도 전송은 이어지고, 5분 무변화 후 종료를 감지한다")
+        void saveFailureDoesNotStopPolling() {
+            liveMatch();
+            doThrow(new RuntimeException("save fail")).when(saveMatchService).saveAtBat(MATCH_ID, GAME_PK);
+            for (int index : new int[]{40, 41, 42}) {
+                when(mlbApiClient.getCurrentPlay(GAME_PK)).thenReturn(new CurrentPlayResponse(play(index)));
+                service.fetchCurrentPlayData(MATCH_ID, GAME_PK);
+                verify(messagingTemplate).convertAndSend("/topic/matches/" + MATCH_ID, play(index));
+            }
+            verify(mlbApiClient, never()).getGameStatus(anyInt());
+
+            clock.advance(Duration.ofMinutes(5));
+            apiFinal(3, 1);
+            service.fetchCurrentPlayData(MATCH_ID, GAME_PK);
+            verify(mlbApiClient).getGameStatus(GAME_PK);
+        }
+
+        @Test
+        @DisplayName("종료 후 타석 저장이 계속 실패하면 29분 59초까지 보류하고 30분에 확정, 이벤트는 1회")
+        void saveFailureUntilLimit() {
+            Matches match = liveMatch();
+            apiFinal(3, 1);
+            when(saveMatchService.countSavedAtBats(MATCH_ID)).thenReturn(40L);
+            doThrow(new RuntimeException("save fail")).when(saveMatchService).saveAtBat(MATCH_ID, GAME_PK);
+
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            clock.advance(Duration.ofMinutes(29).plusSeconds(59));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+
+            clock.advance(Duration.ofSeconds(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.FINAL);
+            assertThat(match.getWinSide()).isEqualTo(Side.HOME);
+            verify(eventPublisher, times(1)).publishEvent(new MatchFinalizedEvent(MATCH_ID));
+        }
+
+        @Test
+        @DisplayName("보류 중 저장된 타석이 늘면 그때부터 30분을 다시 센다. 늘지 않으면 다시 세지 않는다")
+        void limitCountsFromLastProgress() {
+            Matches match = liveMatch();
+            apiFinal(3, 1);
+            when(saveMatchService.findAtBatProblems(MATCH_ID, GAME_PK, 3, 1)).thenReturn(List.of("누락"));
+            when(saveMatchService.countSavedAtBats(MATCH_ID)).thenReturn(76L);
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+
+            clock.advance(Duration.ofMinutes(25)); //25분: 2개 더 저장됨 -> 55분까지 보류
+            when(saveMatchService.countSavedAtBats(MATCH_ID)).thenReturn(78L);
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            clock.advance(Duration.ofMinutes(29).plusSeconds(59));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+
+            clock.advance(Duration.ofSeconds(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.FINAL);
+        }
+
+        @Test
+        @DisplayName("종료가 번복되면(상태가 LIVE로 돌아오거나 새 타석 시작) 보류 시간을 처음부터 다시 센다")
+        void reversedFinalResetsHold() {
+            when(saveMatchService.findAtBatProblems(MATCH_ID, GAME_PK, 3, 1)).thenReturn(List.of("누락"));
+            Runnable backToLive = () -> {
+                apiStatus("Live", "In Progress");
+                service.checkMatchStatus(MATCH_ID, GAME_PK);
+            };
+            Runnable newAtBat = () -> {
+                when(mlbApiClient.getCurrentPlay(GAME_PK)).thenReturn(new CurrentPlayResponse(play(79)));
+                service.fetchCurrentPlayData(MATCH_ID, GAME_PK);
+            };
+            for (Runnable reversed : List.of(backToLive, newAtBat)) {
+                setUp();
+                Matches match = liveMatch();
+                when(mlbApiClient.getCurrentPlay(GAME_PK)).thenReturn(new CurrentPlayResponse(play(78)));
+                service.fetchCurrentPlayData(MATCH_ID, GAME_PK);
+                apiFinal(3, 1);
+                service.checkMatchStatus(MATCH_ID, GAME_PK);
+                clock.advance(Duration.ofMinutes(20));
+                reversed.run();
+
+                clock.advance(Duration.ofMinutes(20)); //첫 종료 응답부터는 40분, 다시 끝난 뒤로는 0분
+                apiFinal(3, 1);
+                service.checkMatchStatus(MATCH_ID, GAME_PK);
+                assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+            }
         }
 
         @Test

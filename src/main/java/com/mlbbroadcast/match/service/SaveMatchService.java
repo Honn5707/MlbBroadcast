@@ -154,6 +154,11 @@ public class SaveMatchService {
         transactionTemplate.executeWithoutResult(status -> persistAtBats(matchId, response));
     }
 
+    //저장된 타석 수. FINAL 확정 보류 중 진전이 있는지 판단
+    public long countSavedAtBats(Long matchId){
+        return matchPlaylogRepository.summarizeAtBats(matchId).getCount();
+    }
+
     //FINAL 확정 전 검사: 저장된 타석(DB)과 종료 응답이 완전한지. 문제가 없으면 빈 목록
     public List<String> findAtBatProblems(Long matchId, int gamePk, int homeRuns, int awayRuns){
         AllPlaysResponse response = mlbApiClient.getAllPlays(gamePk);

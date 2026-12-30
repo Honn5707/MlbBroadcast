@@ -52,8 +52,9 @@ public class TotalMatchService {
     //10초 폴링 캐시 (메모리, 재시작 시 유실되어도 됨). 마지막으로 내용이 바뀐 시각을 함께 보관
     private record CachedPlay(CurrentPlay play, Instant changedAt) {}
     private final Map<Long, CachedPlay> currentPlayCache = new ConcurrentHashMap<>();
-    //FINAL 응답이지만 타석이 완전하지 않아 확정을 보류하기 시작한 시각 (메모리, 재시작하면 다시 셈)
-    private final Map<Long, Instant> finalHeldSince = new ConcurrentHashMap<>();
+    //FINAL 응답이지만 타석이 완전하지 않아 확정을 보류 중인 경기. since: 저장된 타석 수가 마지막으로 늘어난 시각 (메모리, 재시작하면 다시 셈)
+    private record FinalHold(long savedAtBats, Instant since) {}
+    private final Map<Long, FinalHold> finalHolds = new ConcurrentHashMap<>();
 
 
     //날짜별로 재시도 정책 적용. 하루가 실패해도 나머지 날짜는 계속 저장
@@ -84,6 +85,7 @@ public class TotalMatchService {
             log.error("경기 상태를 정상적으로 받아오지 못했습니다: gamePk={}", match.getGamePk());
             return;
         }
+        if(state.status() != MatchStatus.FINAL) finalHolds.remove(matchId);
 
         switch (state.status()){
             case LIVE -> onLive(match);
@@ -111,8 +113,11 @@ public class TotalMatchService {
 
         //캐시가 없으면(재시작 직후) DB의 마지막 저장 타석 이후를 backfill, 타석이 바뀌었으면 직전 타석까지 저장
         if(cachedPlay == null || cachedPlay.atBatIndex() == null || cachedPlay.atBatIndex() < response.atBatIndex()){
-            saveMatchService.saveAtBat(matchId, gamePk);
+            //저장이 실패해도 전송과 종료 감지는 계속. 저장하지 못한 타석은 다음 타석 변경 또는 종료 확정 때 다시 저장
+            saveAtBatSafely(matchId, gamePk);
         }
+        //종료 응답 이후 새 타석이 시작되면(종료 번복) 확정 보류 시간을 다시 셈
+        if(cachedPlay != null && cachedPlay.atBatIndex() != null && cachedPlay.atBatIndex() < response.atBatIndex()) finalHolds.remove(matchId);
         //이전데이터와 다른 데이터를 응답받았을 경우 캐시 갱신 후 웹소켓 전송
         if(!response.equals(cachedPlay)){
             log.info("실시간 타석데이터를 전송하였습니다: gamePk= {} ",gamePk);
@@ -127,6 +132,7 @@ public class TotalMatchService {
         Matches match = matchesRepository.findById(matchId).orElse(null);
         MlbGameState state = fetchGameState(gamePk);
         if(match == null || state == null) return;
+        if(state.status() != MatchStatus.FINAL) finalHolds.remove(matchId);
 
         switch (state.status()){
             case FINAL -> finalizeMatch(match, state);
@@ -145,7 +151,7 @@ public class TotalMatchService {
         MatchStatusService.Transition transition = matchStatusService.changeStatus(match.getId(), MatchStatus.LIVE, now());
         if(transition.outcome() == MatchStatusService.Outcome.REJECTED || transition.outcome() == MatchStatusService.Outcome.NOT_FOUND) return;
 
-        if(resumed) saveAtBatSafely(match);
+        if(resumed) saveAtBatSafely(match.getId(), match.getGamePk());
         else openMatch(match.getId(), match.getGamePk());
         eventPublisher.publishEvent(new MatchStartedEvent(match.getId(), match.getGamePk()));
     }
@@ -188,29 +194,41 @@ public class TotalMatchService {
             return;
         }
         //타석이 빠진 채 확정되면 이후 보완할 수 없으므로, 저장 실패 시 확정을 보류하고 다음 폴링에서 재시도
-        if(!saveAtBatSafely(match)) return;
-        if(holdIncompleteFinal(match, state)) return;
+        if(holdIncompleteFinal(match, finalProblems(match, state))) return;
 
         MatchStatusService.Transition transition = matchStatusService.finalizeMatch(match.getId(), state.homeRuns(), state.awayRuns(), now());
         if(transition.changed()) eventPublisher.publishEvent(new MatchFinalizedEvent(match.getId()));
         if(transition.outcome() != MatchStatusService.Outcome.REJECTED) endPolling(match);
     }
 
-    //타석이 완전하지 않으면 true(확정 보류, 다음 폴링에서 재검사). 한도를 넘으면 ERROR 로그를 남기고 확정
+    //확정 전 문제 목록: 남은 타석 저장 + 완전성 검사. 저장/조회 실패도 문제로 보고 보류 한도를 적용 (무한 대기 방지)
+    private List<String> finalProblems(Matches match, MlbGameState state){
+        if(!saveAtBatSafely(match.getId(), match.getGamePk())) return List.of("타석 저장 실패");
+        try {
+            return saveMatchService.findAtBatProblems(match.getId(), match.getGamePk(), state.homeRuns(), state.awayRuns());
+        } catch (Exception e) {
+            log.error("타석 완전성 검사 실패: matchId={}", match.getId(), e);
+            return List.of("타석 완전성 검사 실패");
+        }
+    }
+
+    //문제가 있으면 true(확정 보류, 다음 폴링에서 재시도). 저장된 타석 수가 한도(기본 30분) 동안 늘지 않으면 ERROR 로그를 남기고 확정
     //(승패는 공식 최종 점수로 정해지므로 정산 금액에는 영향이 없고, 계속 보류하면 베팅이 PENDING에 묶임)
-    private boolean holdIncompleteFinal(Matches match, MlbGameState state){
-        List<String> problems = saveMatchService.findAtBatProblems(match.getId(), match.getGamePk(), state.homeRuns(), state.awayRuns());
+    private boolean holdIncompleteFinal(Matches match, List<String> problems){
         if(problems.isEmpty()) return false;
 
         Instant now = clock.instant();
-        Instant heldSince = finalHeldSince.computeIfAbsent(match.getId(), id -> now);
+        long saved = saveMatchService.countSavedAtBats(match.getId());
+        FinalHold hold = finalHolds.compute(match.getId(),
+                (id, previous) -> previous == null || saved > previous.savedAtBats() ? new FinalHold(saved, now) : previous);
         Duration limit = properties.getPlayInfo().getIncompleteFinalLimit();
-        if(Duration.between(heldSince, now).compareTo(limit) < 0){
-            log.warn("타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재검사): matchId={}, 보류 시작={}, 문제={}", match.getId(), heldSince, problems);
+        if(Duration.between(hold.since(), now).compareTo(limit) < 0){
+            log.warn("타석이 완전하지 않아 FINAL 확정 보류(다음 폴링에서 재시도): matchId={}, 저장된 타석={}, 마지막 진전={}, 문제={}",
+                    match.getId(), saved, hold.since(), problems);
             return true;
         }
-        log.error("타석이 완전하지 않지만 보류 한도({})를 넘어 확정합니다. 타석 수동 확인 필요: matchId={}, gamePk={}, 문제={}",
-                limit, match.getId(), match.getGamePk(), problems);
+        log.error("타석이 완전하지 않지만 보류 한도({})를 넘어 확정합니다. 타석 수동 확인 필요: matchId={}, gamePk={}, 저장된 타석={}, 문제={}",
+                limit, match.getId(), match.getGamePk(), saved, problems);
         return false;
     }
 
@@ -229,19 +247,19 @@ public class TotalMatchService {
         }
     }
 
-    private boolean saveAtBatSafely(Matches match){
+    private boolean saveAtBatSafely(Long matchId, int gamePk){
         try {
-            saveMatchService.saveAtBat(match.getId(), match.getGamePk());
+            saveMatchService.saveAtBat(matchId, gamePk);
             return true;
         } catch (Exception e) {
-            log.error("타석 저장 실패: matchId={}", match.getId(), e);
+            log.error("타석 저장 실패: matchId={}", matchId, e);
             return false;
         }
     }
 
     private void endPolling(Matches match){
         currentPlayCache.remove(match.getId());
-        finalHeldSince.remove(match.getId());
+        finalHolds.remove(match.getId());
         eventPublisher.publishEvent(new MatchEndedPollingEvent(match.getId(), match.getGamePk()));
     }
 

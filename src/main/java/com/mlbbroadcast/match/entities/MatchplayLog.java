@@ -41,7 +41,8 @@ public class MatchplayLog {
     @Column(name = "pitcher_external_id", nullable = false)
     private int pitcherExternalId;
 
-    @Column(name = "result_description", nullable = true)
+    //외부 API 문장이라 길이를 정할 수 없음 (비디오 판독 문구가 붙으면 255자를 넘음, 실제 최대 406자 확인)
+    @Column(name = "result_description", nullable = true, columnDefinition = "TEXT")
     private String resultDescription;
 
     @Column(name = "inning", nullable = false)

@@ -320,7 +320,7 @@ sequenceDiagram
 - 베팅 생성 로직의 전용 큐 처리(경합이나 불일치가 확인될 때)
 - 플레이어 등급에 따른 최대 베팅액 적용
 - 베팅 수정 도메인 분리
-- **(변경: 추가)** 가입 보너스(SIGNUP_BONUS)·충전(CHARGE): 현재 회원 코인 초기값이 0이라 베팅할 수 없음
+- 코인 획득 방법 (2026-12-30 결정): 신규 회원은 0코인으로 시작하고, 추후 미션 등으로 얻는다. 가입 보너스는 주지 않는다. 그 전까지 베팅 검증은 테스트에서 코인을 직접 넣어 진행한다
 - **(변경: 추가)** FAILED Bet 수동 처리 도구(관리자 API 또는 운영 스크립트)
 - ~~동시성 통합 테스트(실제 MySQL, Testcontainers)~~ 완료 (`BetDatabaseIntegrationTest`, `BetLockTimeoutIntegrationTest`)
 - 외부 API 장애가 길어져 PENDING이 오래 유지될 때 운영자 알림
