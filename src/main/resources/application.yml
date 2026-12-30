@@ -46,6 +46,9 @@ oauth:
   google-oauth-id: ${GOOGLE_OAUTH_ID}
   google-oauth-secret: ${GOOGLE_OAUTH_SECRET}
   google-redirect-uri: ${GOOGLE_REDIRECT_URI}
+  #구글 호출 1회당 제한 (로그인 1회에 토큰 발급, 회원 정보 조회 2회 호출). 사용자가 구글 화면에서 로그인하는 시간은 포함되지 않음
+  google-connect-timeout: 3s
+  google-read-timeout: 5s
 
 #datasource url/username/password, mlb-api-url, redis host는 프로필별 파일에 정의
 #(application-main.yml / application-sim.yml)

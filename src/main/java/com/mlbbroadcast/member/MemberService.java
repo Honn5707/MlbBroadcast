@@ -7,13 +7,7 @@ import com.mlbbroadcast.util.TokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientResponseException;
 
 
 import java.time.LocalDateTime;
@@ -24,61 +18,15 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class MemberService {
-    private final RestClient restClient = RestClient.create();
+    private final GoogleOauthClient googleOauthClient;
     private final TokenProvider tokenProvider;
-    private final OauthProperties oauthProperties;
     private final AuthProperties authProperties;
     private final RedisUtilities redis;
     private final MembersRepository membersRepository;
 
-    //구글 인가 로그인
-    public TotalLoginResponse googleAuth(String code){
-
-        OauthTokenResponse tokenResponse;
-
-        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("code", code);
-        form.add("client_id", oauthProperties.getGoogleOauthId());
-        form.add("client_secret", oauthProperties.getGoogleOauthSecret());
-        form.add("redirect_uri", oauthProperties.getGoogleRedirectUri());
-        form.add("grant_type", "authorization_code");
-
-        try {
-            tokenResponse = restClient.post()
-                    .uri("https://oauth2.googleapis.com/token")
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(form)
-                    .retrieve()
-                    .body(OauthTokenResponse.class);
-        }catch (RestClientResponseException e){
-            log.info("oauth 설정 확인: idLen={}, redirectUri=[{}], secretNull={}",
-                    oauthProperties.getGoogleOauthId() == null ? null : oauthProperties.getGoogleOauthId().length(), oauthProperties.getGoogleRedirectUri(), oauthProperties.getGoogleOauthSecret() == null);
-            throw new BusinessException(ErrorCode.OAUTH_NOT_RESPONSE);
-        }catch (ResourceAccessException e){
-            throw new BusinessException(ErrorCode.NETWORK_ERROR);
-        }
-
-        //response NullPointer예외 처리
-        if(tokenResponse==null || tokenResponse.token()==null) throw new BusinessException(ErrorCode.OAUTH_NOT_RESPONSE);
-
-        String accessToken = tokenResponse.token();
-        OauthUserInfoResponse userInfoResponse;
-
-        try {
-            userInfoResponse = restClient.get()
-                    .uri("https://www.googleapis.com/oauth2/v3/userinfo")
-                    .header("Authorization", "Bearer " + accessToken)
-                    .retrieve()
-                    .body(OauthUserInfoResponse.class);
-        }catch (RestClientResponseException e){
-            throw new BusinessException(ErrorCode.OAUTH_NOT_RESPONSE);
-        }catch (ResourceAccessException e){
-            throw new BusinessException(ErrorCode.NETWORK_ERROR);
-        }
-        if(userInfoResponse == null || userInfoResponse.sub() == null) throw new BusinessException(ErrorCode.OAUTH_NOT_RESPONSE);
-
-
-        return login(Provider.GOOGLE, userInfoResponse.sub());
+    //구글 인가 로그인 (state 검증은 GoogleLoginController에서 완료된 상태)
+    public TotalLoginResponse googleAuth(String code, String codeVerifier){
+        return login(Provider.GOOGLE, googleOauthClient.fetchSub(code, codeVerifier));
     }
 
     private String registerTokenProvider(){

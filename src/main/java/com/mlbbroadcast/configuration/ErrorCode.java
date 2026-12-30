@@ -13,6 +13,8 @@ public enum ErrorCode {
     MATCH_LOG_NOT_FOUND(HttpStatus.NOT_FOUND, "지정된 매치로그 데이터를 찾을 수 없습니다"),
     MLB_STATS_NOT_RESPONSE(HttpStatus.NOT_FOUND, "응답값을 정상적으로 불러오지 못했습니다"),
     OAUTH_NOT_RESPONSE(HttpStatus.BAD_GATEWAY, "구글 api서버 오류가 발생하였습니다."),
+    OAUTH_STATE_MISMATCH(HttpStatus.BAD_REQUEST, "로그인 요청이 만료되었거나 올바르지 않습니다. 다시 로그인해주세요"),
+    OAUTH_CANCELED(HttpStatus.BAD_REQUEST, "구글 로그인이 취소되었습니다"),
     AUTH_CONFLICT(HttpStatus.CONFLICT,  "잘못된 로그인 접근입니다"),
     REGISTER_TIME_OUT(HttpStatus.UNAUTHORIZED, "토큰이 만료되었습니다"),
     REGISTER_DOUBLED_NAME(HttpStatus.CONFLICT, "동일한 닉네임이 존재합니다"),

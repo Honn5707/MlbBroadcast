@@ -29,7 +29,7 @@ MVP 단계에서는 모놀리식으로 개발하며, 트래픽 테스트를 거�
 | 비시즌 검증용 가상 MLB API (`statsapi-sim`) | ✅ |
 | 최애 선수 | 🔶 테이블만 있음, API 없음 |
 | 코인 획득 (미션 등) | ⬜ 계획. 신규 회원은 0코인으로 시작하므로 아직 실제 베팅은 할 수 없음 |
-| 구글 로그인 `state`·PKCE 검증 | ⬜ 서비스 공개 전 필수 ([설계](src/main/java/docs/design/AuthSystem/AuthSystem.md)) |
+| 구글 로그인 `state`·PKCE 검증 | ✅ ([설계](src/main/java/docs/design/AuthSystem/AuthSystem.md)) |
 | 경기별 채팅, POG, 뱃지, 코인 상점 | ⬜ 계획 |
 
 ## 주요 기능
@@ -282,10 +282,10 @@ src/main/java
 │   ├── bet              # 베팅 생성, 정산(settlement)
 │   ├── coin             # 코인 거래 내역
 │   ├── match            # 경기, 상태 전이, 폴링, 타석/투구 로그, 이벤트, 실시간 중계
-│   ├── member           # 회원, 소셜 로그인 가입
+│   ├── member           # 회원, 구글 로그인(OAuth 통신 포함), 가입
 │   ├── player           # 선수 마스터, 시즌 기록, 최애 선수
 │   ├── team             # 팀 마스터, 경기별 팀 기록
-│   ├── external         # 외부 API 클라이언트 (MLB Stats API, Google OAuth), 재시도
+│   ├── external         # 외부 API 클라이언트 (MLB Stats API), 재시도
 │   ├── security         # JWT 필터, 인증/인가 핸들러, STOMP 인증
 │   ├── websocket        # 웹소켓 세션 관리
 │   ├── configuration    # 설정, 예외/에러 코드, Redis·WebSocket·스케줄러 설정

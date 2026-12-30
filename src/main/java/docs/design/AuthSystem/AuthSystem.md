@@ -32,9 +32,7 @@
 - /error는 Spring Boot가 기본으로 제공하는 에러 처리 경로
 
 
-## 구글 로그인 보안 (미구현, 서비스 공개 전 필수)
-
-> 2026-12-30 방향 결정. 현재 `/api/auth/google/callback`은 `code`만 받고 아래 검증을 하지 않는다.
+## 구글 로그인 보안 (2026-12-30 구현)
 
 | 공격 | 막는 방법 | 비교하는 쪽 |
 |---|---|---|
@@ -42,26 +40,56 @@
 | 유출된 피해자의 `code`를 공격자가 우리 서버에 제출 | PKCE | 구글 |
 
 ### 흐름
-1. 로그인 버튼 → 우리 서버의 시작 주소(예: `/api/auth/google/start`)
-2. 서버: 난수 `state`와 PKCE `code_verifier`를 만들어 쿠키로 보내고, 구글로 이동시킴. 구글에는 `state`와 `code_challenge`(= verifier의 SHA-256)만 전달
-3. 구글: 로그인 후 브라우저를 `code`, `state`가 붙은 콜백 주소로 이동시킴
-4. 서버: 주소의 `state` = 쿠키의 `state`인지 비교. 다르거나 하나라도 없으면 거절
-5. 서버: `code`와 `code_verifier`를 구글에 보내 토큰 발급. 쿠키는 삭제
+1. 로그인 버튼 → `GET /api/auth/google/start` (브라우저 주소 이동. fetch/ajax로 호출하지 않는다)
+2. 서버: 난수 `state`와 PKCE `code_verifier`를 만들어 쿠키(`oauth_state`, `oauth_verifier`)로 보내고, 구글로 이동시킴. 구글에는 `state`와 `code_challenge`(= verifier의 SHA-256)만 전달
+3. 구글: 로그인 후 브라우저를 `code`, `state`가 붙은 복귀 주소로 이동시킴
+4. 서버: 주소의 `state` = 쿠키의 `state`인지 비교. 다르거나 하나라도 없으면 거절하고 구글을 호출하지 않음
+5. 서버: `code`와 `code_verifier`를 구글에 보내 토큰 발급 → 회원 식별자 조회 → 로그인. 쿠키는 성공/실패와 관계없이 삭제
 
 ### 규칙
 - `state`, `code_verifier`는 예측할 수 없는 난수(`SecureRandom` 32바이트). 회원 번호나 시각의 해시를 쓰지 않는다
 - 서버(DB, Redis)에 저장하지 않는다. 한 요청에 주소의 값과 쿠키가 함께 오므로 그 자리에서 비교한다
 - 발급 여부만 확인하지 말고 반드시 쿠키와 비교한다 (공격자의 `state`도 우리가 발급한 값이므로)
-- 쿠키: `HttpOnly; Secure; SameSite=Lax; Max-Age=300`, 한 번 쓰면 삭제
+- 쿠키: `HttpOnly; Secure; SameSite=Lax; Max-Age=300`. `Secure`는 `GOOGLE_REDIRECT_URI`가 https일 때만 붙는다 (로컬 http 개발용)
+- 시작 주소와 복귀 주소의 호스트가 같아야 한다. `127.0.0.1`에서 시작해 `localhost`로 돌아오면 쿠키가 오지 않아 거절된다
 
-### 구현 전에 확인할 것
-- 구글 복귀 주소(`.env.example`: `/login/oauth2/code/google`)와 서버 처리 주소(`/api/auth/google/callback`)가 다르다. 서버로 바로 돌아오도록 맞춰야 쿠키 비교가 간단하다. 프런트엔드 구조에 따라 결정
-- 구글이 웹 서버 방식 클라이언트에서 PKCE를 지원하는지 공식 문서와 실제 호출로 확인
+### 복귀 주소
+- 구글 콘솔에 등록된 주소는 `/login/oauth2/code/google`(`GOOGLE_REDIRECT_URI`). 서버가 이 주소와 `/api/auth/google/callback`을 모두 처리한다
+- `/api/auth/google/callback`은 콘솔에 등록되어 있지 않다 (2026-12-30 확인: `redirect_uri_mismatch`). 이 주소로 바꾸려면 콘솔 등록이 먼저 필요
+- 응답은 JSON(`TotalLoginResponse`). 프런트엔드가 정해지면 결과 전달 방식을 다시 결정한다
 
-### 구글 호출 타임아웃 (미구현)
-- `MemberService`의 `RestClient.create()`에는 시간 제한이 없어, 구글이 응답하지 않으면 로그인 요청이 멈춘다. 연결 3초 / 응답 5초 예정 (사용자가 구글 화면에서 로그인하는 시간은 포함되지 않음)
+### 에러 응답
+| 상황 | HTTP | ErrorCode |
+|---|---|---|
+| `state` 불일치·누락, 쿠키 없음(5분 만료 포함) | 400 | OAUTH_STATE_MISMATCH |
+| 사용자가 구글 화면에서 취소 | 400 | OAUTH_CANCELED |
+| 구글이 `code`나 `code_verifier`를 거절, 구글 오류 응답 | 502 | OAUTH_NOT_RESPONSE |
+| 구글 연결 실패, 시간 초과 | 504 | NETWORK_ERROR |
+
+### 구글 호출 타임아웃
+- 연결 3초 / 응답 5초 (`oauth.google-connect-timeout`, `oauth.google-read-timeout`). MLB API 설정(응답 10초)과 별도인 구글 전용 `RestClient` 사용
+- 호출 1회당 제한이고 로그인 1회에 2번 호출한다. 사용자가 구글 화면에서 로그인하는 시간은 포함되지 않는다
+
+### 검증
+2026-12-30, 자동 테스트(`GoogleLoginControllerTest`, `GoogleOauthClientTest`)와 실제 앱(Docker)
+
+| # | 시나리오 | 기대 | 자동 테스트 | 실제 앱 |
+|---|---|---|---|---|
+| 1 | 시작 주소 → 구글 로그인 화면 | 302, 쿠키 2개 | ✅ | ✅ |
+| 2 | 실제 구글 계정으로 끝까지 로그인 (신규 회원) | 가입 토큰 발급 | - | ✅ |
+| 3 | 쿠키 없이 복귀 | OAUTH_STATE_MISMATCH | ✅ | ✅ |
+| 4 | 주소의 `state`가 쿠키와 다름 | OAUTH_STATE_MISMATCH | ✅ | ✅ |
+| 5 | 우리 서버가 발급한 공격자의 `state`로 복귀 | OAUTH_STATE_MISMATCH | ✅ | - |
+| 6 | 구글 화면에서 취소 (`error=access_denied`) | OAUTH_CANCELED | ✅ | ✅ (요청을 직접 만들어 확인) |
+| 7 | `state`는 맞지만 가짜 `code` | OAUTH_NOT_RESPONSE (구글 `invalid_grant`) | ✅ | ✅ |
+| 8 | 응답 없는 서버 호출 | 약 5초 후 시간 초과 | ✅ | - |
+
+- 2번으로 구글이 웹 서버 방식 클라이언트에서도 PKCE 값을 받아 토큰을 발급하는 것을 확인했다
+- 브라우저로 로그인하면 `/favicon.ico` 자동 요청이 `unexpected error`(NoResourceFoundException) ERROR 로그로 남는다. 로그인과 무관하며, 없는 주소를 500으로 응답하는 `GlobalExceptionHandler` 동작 때문이다 (미수정)
 
 ## 검증 결과 (2026-10-09, 로컬, Postman 수동)
+
+> 7번의 "Postman으로 `code`만 보내는 방식"은 2026-12-30부터 쿠키가 없어 거절된다. 브라우저에서 `/api/auth/google/start`로 시작한다
 
 | # | 시나리오 | 기대 | 결과 |
 |---|---|---|---|

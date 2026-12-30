@@ -3,7 +3,7 @@ package org.example.mlbbroadcast;
 import com.mlbbroadcast.configuration.AuthProperties;
 import com.mlbbroadcast.configuration.BusinessException;
 import com.mlbbroadcast.configuration.ErrorCode;
-import com.mlbbroadcast.configuration.OauthProperties;
+import com.mlbbroadcast.member.GoogleOauthClient;
 import com.mlbbroadcast.member.MemberService;
 import com.mlbbroadcast.member.Members;
 import com.mlbbroadcast.member.MembersRepository;
@@ -48,7 +48,7 @@ class MemberServiceTest {
     @Mock
     TokenProvider tokenProvider;
     @Mock
-    OauthProperties oauthProperties;
+    GoogleOauthClient googleOauthClient;
     @Mock
     AuthProperties authProperties;
     @Mock
