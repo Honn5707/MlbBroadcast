@@ -14,29 +14,29 @@ public class InMemoryPollingRegistry implements PollingRegistry {
 
     private record Entry(PollingPhase phase, ScheduledFuture<?> future) {}
 
-    private final Map<Integer, Entry> entries = new HashMap<>();
+    private final Map<Long, Entry> entries = new HashMap<>();
 
     @Override
-    public synchronized boolean register(int gamePk, PollingPhase phase, Supplier<ScheduledFuture<?>> taskStarter) {
-        if(entries.containsKey(gamePk)) return false;
-        entries.put(gamePk, new Entry(phase, taskStarter.get()));
+    public synchronized boolean register(Long matchId, PollingPhase phase, Supplier<ScheduledFuture<?>> taskStarter) {
+        if(entries.containsKey(matchId)) return false;
+        entries.put(matchId, new Entry(phase, taskStarter.get()));
         return true;
     }
 
     @Override
-    public synchronized void replace(int gamePk, PollingPhase phase, Supplier<ScheduledFuture<?>> taskStarter) {
-        cancelFuture(entries.remove(gamePk));
-        entries.put(gamePk, new Entry(phase, taskStarter.get()));
+    public synchronized void replace(Long matchId, PollingPhase phase, Supplier<ScheduledFuture<?>> taskStarter) {
+        cancelFuture(entries.remove(matchId));
+        entries.put(matchId, new Entry(phase, taskStarter.get()));
     }
 
     @Override
-    public synchronized void cancel(int gamePk) {
-        cancelFuture(entries.remove(gamePk));
+    public synchronized void cancel(Long matchId) {
+        cancelFuture(entries.remove(matchId));
     }
 
     @Override
-    public synchronized Optional<PollingPhase> phaseOf(int gamePk) {
-        return Optional.ofNullable(entries.get(gamePk)).map(Entry::phase);
+    public synchronized Optional<PollingPhase> phaseOf(Long matchId) {
+        return Optional.ofNullable(entries.get(matchId)).map(Entry::phase);
     }
 
     //실행 중인 작업은 끝까지 수행하도록 interrupt 하지 않음

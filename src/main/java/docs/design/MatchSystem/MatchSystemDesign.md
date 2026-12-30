@@ -22,13 +22,12 @@
 ### 베팅 시스템과의 계약
 매치 시스템은 스프링 이벤트로 다음을 발행한다.
 - `MatchFinalizedEvent(matchId)`: FINAL 확정 후 (승리팀·점수 저장 커밋 완료 이후). 경기당 1회
-- `MatchCanceledEvent(matchId)`: 취소/연기 확정 시
-- `MatchSuspendedUnknownEvent(matchId)`: 한도 초과로 상태 불명 처리 시
+- `MatchCanceledEvent(matchId)`: 취소/연기 확정 시, 지연 한도(24시간) 초과 시
 
 ### 베팅 시작을 위한 최소 완료 조건
 - FINAL 경기는 승리팀·점수·종료시각이 저장된다
 - 재시작·중복 호출·중복 폴링에도 결과가 같다
-- 취소/연기/상태불명 경기를 구분할 수 있다
+- 취소·연기된 경기와 24시간 안에 재개되지 않은 경기는 `CANCELED`가 되어 베팅이 환불된다
 
 ---
 
@@ -76,6 +75,7 @@
 | 용도 | 엔드포인트 | 재시도 정책 적용 |
 |---|---|---|
 | 일정 | `GET /v1/schedule?sportId=1&date={date}` | O (날짜별) |
+| 연기 경기 확인 | `GET /v1/schedule?sportId=1&gamePk={gamePk}` | X (1시간마다 다시 확인) |
 | 경기 상태 + 점수 | `GET /v1.1/game/{gamePk}/feed/live?fields=gameData,status,abstractGameState,detailedState,...,liveData,linescore,teams,home,away,runs` | X (status 폴링 자체가 재시도) |
 | 현재 타석 | `GET /v1/game/{gamePk}/playByPlay?fields=currentPlay,...` | X (10초 폴링) |
 | 전체 타석 | `GET /v1/game/{gamePk}/playByPlay?fields=allPlays,...` | X (폴링/FINAL 확정 흐름에서 재시도) |
@@ -108,7 +108,7 @@
 | 조건 | 내부 상태 |
 |---|---|
 | detailedState에 Postponed / Cancelled 포함 | CANCELED |
-| detailedState에 Delayed / Suspended 포함 | DELAYED (Suspended는 지연 한도 초과 시 상태 불명으로 처리) |
+| detailedState에 Delayed / Suspended 포함 | DELAYED (24시간 안에 재개되지 않으면 CANCELED) |
 | abstractGameState = Preview | SCHEDULED |
 | abstractGameState = Live | LIVE |
 | abstractGameState = Final | FINAL |
@@ -120,7 +120,7 @@
 | SCHEDULED | LIVE, DELAYED, CANCELED, **FINAL** |
 | DELAYED | LIVE, CANCELED, MATCH_SUSPENDED_UNKNOWN, **FINAL** |
 | LIVE | FINAL, DELAYED, MATCH_SUSPENDED_UNKNOWN, **CANCELED** |
-| MATCH_SUSPENDED_UNKNOWN | LIVE, FINAL, CANCELED (다음날 일정 동기화에서 재확인) |
+| MATCH_SUSPENDED_UNKNOWN | LIVE, FINAL, CANCELED (2026-12-30부터 새로 전환되지 않음. 이전 데이터는 일정 동기화에서 재확인) |
 | FINAL, CANCELED | 없음 (종료 상태) |
 
 - **SCHEDULED → FINAL, DELAYED → FINAL 추가**: 6장 "서버 다운 중 끝난 경기 따라잡기"(LIVE를 관측하지 못하고 FINAL)와 5장 "지연 중 FINAL → 종료 로직"(콜드게임 등)을 위해 필요. `[확인 필요]`
@@ -132,14 +132,37 @@
 ### 지연(DELAYED) 처리
 - 지연 시간은 DELAYED를 **처음 관측한 시각**(`matches.delayed_since`, DB 저장 → 재시작해도 이어서 계산)부터 잰다. LIVE로 복귀하면 초기화되어 다음 지연은 새로 센다. `[확인 필요]`
 - 시작 전 지연과 경기 중 지연은 `real_started_time` 유무로 구분한다.
-- 시작 시각 이후 DELAYED가 나오면 LIVE 또는 CANCELED가 나올 때까지 status를 반복 폴링(60초)한다. 최대 **12시간**.
-- 12시간 초과 시 `MATCH_SUSPENDED_UNKNOWN`으로 전환, 폴링 종료, 이벤트 발행. 다음날 일정 동기화에서 같은 gamePk를 만나면 시작 시각을 갱신하고 폴링을 재등록한다.
-- LIVE 중 5분 무갱신 + status가 DELAYED이면 타석 폴링을 중단하고 status만 반복 폴링(60초 `[확인 필요]`)한다. 최대 **6시간**.
+- 시작 시각 이후 DELAYED가 나오면 LIVE 또는 CANCELED가 나올 때까지 status를 반복 폴링(60초)한다. 최대 **24시간**.
+- 24시간 초과 시 `CANCELED`로 전환하고 베팅을 전액 환불한다. 이후 경기가 재개되어도 중계와 베팅은 하지 않는다. (2026-12-30 결정. 이전에는 `MATCH_SUSPENDED_UNKNOWN`으로 바꾸고 폴링을 끝내, 재개된 경기를 중계하지 못하고 재개되지 않으면 베팅이 묶였다)
+- 근거: 2023~2026년에 중단 후 다른 날로 재개가 잡힌 15경기 중 12경기가 다음 날 재개되었고, 모두 지연 시작 후 약 15~21시간 안이었다. 24시간을 넘긴 것은 2경기(2일, 2개월), 1경기는 재개 없이 콜드게임으로 종료
+- 중단된 경기는 재개되어도 `gamePk`가 같다. 중단 중 상태는 과거 기록에서 대부분 `Live / Delayed`였다. `Suspended`도 공식 상태 목록에 있어 같은 지연으로 처리한다
+- 지연된 경기가 `Preview`로 응답되어도 지연 한도를 계속 적용한다
+- LIVE 중 5분 무갱신 + status가 DELAYED이면 타석 폴링을 중단하고 status만 반복 폴링(60초 `[확인 필요]`)한다. 최대 **24시간**.
     - LIVE로 복귀 → 현재 타석 저장 후 타석 폴링 재개 (라인업은 다시 저장하지 않음)
     - FINAL → 종료 로직
-    - 6시간 초과 → `MATCH_SUSPENDED_UNKNOWN` 전환
-- 시작 시각 후 12시간이 지나도 Preview(지연 아님)이면 폴링만 종료하고 상태는 SCHEDULED로 둔다. (전이표상 SCHEDULED → MATCH_SUSPENDED_UNKNOWN 불가) `[확인 필요]`
-- 설정: `default-properties.play-info.delay-before-start-limit: 12h`, `delay-in-game-limit: 6h`, `match-start-polling-limit: 12h`
+    - 24시간 초과 → `CANCELED` 전환, 베팅 환불
+- 시작 시각 후 Preview(지연 아님)가 계속되면 60초마다 확인하고, **24시간**이 지나면 `CANCELED`로 바꿔 전액 환불한다. (2026-12-30 결정. 이전에는 12시간 뒤 폴링만 끝내 베팅이 묶였다)
+    - 그 사이 1시간마다 하는 일정 조회에서 연기·취소가 확인되면 바로 취소한다
+    - API가 응답하지 않는 동안에는 취소하지 않는다. 이미 시작한(LIVE) 경기의 Preview 응답은 무시하고 계속 확인한다
+- 설정: `default-properties.play-info.delay-before-start-limit: 24h`, `delay-in-game-limit: 24h`, `match-start-polling-limit: 24h`
+
+### 연기(Postponed)된 경기 처리 (2026-12-30)
+연기는 지연과 다르다. 원래 날짜의 경기는 `Final / Postponed`로 끝나고, 같은 `gamePk`로 새 날짜에 0:0부터 다시 열린다. 2023~2026년에 연기된 132경기 모두 같은 `gamePk`로 다시 열렸다(다음 날 87경기, 두 번 연기 2경기).
+
+- **원래 경기**: `CANCELED`로 확정하고 베팅을 환불한다. 되살리지 않는다.
+- **다시 열리는 경기**: 같은 `gamePk`의 새 행으로 저장한다. 환불받은 회원도 다시 베팅할 수 있고, 이전 베팅 기록과 섞이지 않는다.
+- **찾는 시점**
+    - 매일 일정 동기화 (UTC 0시, 전날 ~ 13일 뒤)
+    - 취소 1분 뒤와 1시간마다 `GET /v1/schedule?gamePk=` (`PostponedMatchScheduler`). 대상은 2일 안에 취소된 경기와, 시작 시각이 지났는데 시작하지 않은 경기 (`postponed-lookup-window: 2d`)
+    - 1시간마다 확인하는 이유: 연기 134건 중 7건은 원래 시작 시각 이후 첫 일일 동기화 전에 새 경기가 시작되었다
+- **등록 조건** (모두 만족)
+    1. 같은 `gamePk`의 가장 늦은 경기가 `CANCELED`
+    2. 일정 항목에 `rescheduledFrom`이 있고 `resumedFrom`은 없음 (24시간이 지나 취소한 중단 경기는 제외)
+    3. 항목 상태가 `Postponed`, `Cancelled`가 아님
+    4. 시작 시각이 취소된 경기보다 뒤
+- **일정으로도 취소를 감지한다**: 새 날짜가 정해지면 상태 API가 새 날짜 기준(시작 전)으로 응답할 수 있어, 일정의 `Postponed`/`Cancelled` 항목을 보고 아직 끝나지 않은 원래 경기를 취소한다. `[확인 필요]` 연기 직후의 실시간 응답은 비시즌이라 확인하지 못했다
+- 처음 저장할 때 이미 연기된 날짜의 항목은 저장하지 않는다
+- 실제 응답: `statsapi-sim/docs/evidence/schedule-postponed-824621.json`, `schedule-postponed-twice-747139.json`, `schedule-suspended-777861.json`
 
 ---
 
@@ -149,14 +172,14 @@
 - 트랜잭션을 메서드 내부에 
 
 ### 멱등성
-- `matches.game_pk` UNIQUE (`uk_matches_game_pk`)
+- `matches (game_pk, scheduled_started_time)` UNIQUE (`uk_matches_game_pk_start`). 연기된 경기는 같은 `game_pk`의 행이 여러 개이고, 시작 시각이 가장 늦은 행이 현재 경기
 - `match_play_log (match_id, at_bat_index)` UNIQUE (`uk_match_play_log_match_at_bat`) → 충돌 시 skip (이미 저장된 타석은 덮어쓰지 않음)
     - 구현: 저장 전 이미 저장된 `at_bat_index` 집합과 비교해 걸러낸다. 동시 저장으로 실제 충돌이 나면 예외 후 다음 폴링에서 다시 걸러진다. (트랜잭션 안에서 DB 예외를 삼키면 커밋이 실패하므로) `[확인 필요]`
     - 진행 중인(미완료, `about.isComplete=false`) 타석은 저장하지 않는다. 저장하면 이후 결과가 갱신되지 않기 때문.
 - `play_event (match_play_log_id)` 인덱스
 
 ### 중복 폴링 방어
-- gamePk당 폴링 작업은 하나만 존재한다. `PollingRegistry`에 gamePk 키로 등록 후 실행, 이미 있으면 등록 거부.
+- 경기(matchId)당 폴링 작업은 하나만 존재한다. `PollingRegistry`에 matchId 키로 등록 후 실행, 이미 있으면 등록 거부. (gamePk를 키로 쓰면 취소된 경기의 정리가 다시 열린 경기의 폴링을 끊을 수 있음)
 - 같은 경기의 단계 전환(시작 대기 → status 폴링 → 타석 폴링)은 `replace`로 이전 작업을 취소하고 교체한다.
 - 스케줄 재등록(구동 + 복구 + 일일 배치)이 겹쳐도 위 규칙으로 방어한다.
 - 복구 로직의 동기화 처리는 "등록/제거 레이스 방지"를 위한 JVM 락이다 (단일 인스턴스 전제).
@@ -192,14 +215,15 @@
     - FINAL이면 전체 타석을 `atBatIndex` 기준으로 backfill 후 FINAL 확정 저장
     - LIVE이면 마지막 저장 타석 이후부터 이어서 폴링 (갭 구간은 backfill)
     - DELAYED이면 5장의 지연 처리 규칙 적용
-- MATCH_SUSPENDED_UNKNOWN은 구동 시 복구하지 않고 다음 일정 동기화에서 재등록한다.
+- MATCH_SUSPENDED_UNKNOWN(이전 데이터에만 있음)은 구동 시 복구하지 않고 다음 일정 동기화에서 재등록한다.
 - 구동 작업(팀 → 선수 → 일정 → 복구)은 단계별로 예외를 격리해, 외부 API 장애가 있어도 경기 복구는 진행한다. `[확인 필요]`
 
 ### 경기 중 타석 저장 실패 (2026-12-30)
 - 저장이 실패해도 ERROR 로그만 남기고 실시간 전송과 종료 감지(5분 무갱신 확인)는 계속한다. 이전에는 저장 오류가 폴링 전체를 중단시켜 종료를 감지하지 못했다.
 - 저장하지 못한 타석은 다음 타석으로 넘어갈 때와 종료를 확정할 때 다시 저장한다.
-- 한계: 미저장 타석을 한 트랜잭션으로 저장하므로, 한 타석이 계속 실패하면 그 뒤 타석도 저장되지 않는다.
+- 한계: 미저장 타석을 한 트랜잭션으로 저장하므로, 한 타석이 계속 실패하면 그 뒤 타석도 저장되지 않는다. 일시적 실패는 재시도로 복구되고 정산은 공식 점수를 쓰므로 이 방식을 유지한다. 로그에서 `타석 저장 실패`가 반복되면 원인 데이터를 고친다.
 - 타석 설명(`result_description`)은 외부 문장이라 길이를 제한하지 않는다(`TEXT`). `varchar(255)`일 때 실제 경기의 약 5%에서 저장이 실패했다.
+- 이벤트 설명(`play_event.description`)도 같은 이유로 `TEXT`를 쓴다. 255자를 넘는 실제 사례는 아직 없으며(녹화 경기 379개 중 최대 105자) 예방 조치다.
 
 ### 10초 폴링 캐시
 - 저장소: 메모리(경기별 마지막 타석 데이터 + 마지막 변경 시각). 서버 재시작 시 유실되어도 된다.
@@ -264,7 +288,7 @@
 - **종료된 경기 구독 해제**: FINAL/CANCELED 확정 후 **10분 뒤** 해당 경기 구독을 해제한다. (`ended-match-disconnect-delay: 10m`)
     - 해당 경기만 구독 중인 연결 → 웹소켓 연결 종료 (close code `4000`, reason `MATCH_ENDED`)
     - 다른 구독(다른 경기/채팅)도 있는 연결 → 연결은 유지하고 이 경기 구독만 서버 브로커에서 제거 (클라이언트에 별도 프레임 없음) `[확인 필요]`
-    - MATCH_SUSPENDED_UNKNOWN은 재개될 수 있으므로 해제 대상이 아니다. `[확인 필요]`
+    - 지연(DELAYED) 중인 경기는 재개될 수 있으므로 해제하지 않는다. 24시간이 지나 CANCELED가 되면 해제한다.
     - 해제 예약은 메모리에만 있어 서버 재시작 시 유실된다. 재시작 후에는 신규 구독만 위 규칙으로 거절된다.
 
 ### 8-3. 선수/팀 조회
@@ -287,7 +311,7 @@
 | 경기 중 취소 | LIVE → CANCELED, 베팅 환불 |
 | 허용되지 않은 상태 전이 | 거부 + WARN 로그, 폴링 유지 |
 | 서버 재시작 | restore + 따라잡기 로직 |
-| 상태 불명 한도 초과 | MATCH_SUSPENDED_UNKNOWN + 이벤트 |
+| 지연 24시간 초과 | DELAYED → CANCELED, 베팅 환불 |
 | 종료된 경기 구독 | 10분 뒤 연결/구독 해제, 이후 신규 구독 거절 |
 
 ---
@@ -300,8 +324,8 @@
 | 2 | 같은 경기 폴링 두 번 등록 시 하나만 동작 | 완료 (`InMemoryPollingRegistryTest`, `MatchSchedulerTest`) |
 | 3 | 같은 타석 두 번 저장 시도 시 한 행만 존재 | 완료 (`SaveMatchServiceTest`) |
 | 4 | DELAYED 후 LIVE 복귀 | 완료 |
-| 5 | DELAYED 12시간 초과 → MATCH_SUSPENDED_UNKNOWN | 완료 |
-| 6 | LIVE 중 5분 무갱신 + DELAYED 6시간 초과 | 완료 |
+| 5 | 시작 전 DELAYED 24시간 초과 → CANCELED (환불) | 완료 |
+| 6 | LIVE 중 5분 무갱신 + DELAYED 24시간 초과 → CANCELED (환불), 24시간 안에 재개되면 LIVE 복귀 | 완료 |
 | 7 | 서버 다운 중 종료된 경기 backfill 후 FINAL 확정 | 완료 |
 | 8 | 재시작 후 at_bat_index 갭 backfill | 완료 |
 | 9 | API 429/5xx 재시도 후 한도 초과 시 실패 기록 | 완료 (`MlbApiRetryExecutorTest`) |
@@ -317,6 +341,10 @@
 | 21 | 일정·타석·투구·라인업·종료 결과·팀·선수·시즌 기록이 실제 MySQL에 저장됨 | 완료 (`MatchDatabaseIntegrationTest`) |
 | 18 | 응답 없는 API 호출이 10초 후 끝남 | 완료 (`MlbApiTimeoutTest`, E2E f2) |
 | 19 | API 오류(5xx, 깨진 JSON, 점수/상태 누락) 중 확정하지 않고 복구 후 확정 | 완료 (E2E f1, f3~f5. `statsapi-sim/docs/E2E.md`) |
+| 22 | 다음 날 재개(20시간 43분 뒤) → 취소하지 않고 LIVE 복귀. 지연 중 Preview로 응답되어도 24시간 규칙 유지 | 완료 (`TotalMatchServiceTest`) |
+| 23 | 연기(한 번/두 번): 원래 경기 취소, 새 경기 한 번만 저장. 중단 후 재개 일정은 등록하지 않음 | 완료 (`MatchDatabaseIntegrationTest`, 실제 MLB 응답 사용) |
+| 24 | 연기 경기 확인 시점(취소 1분 뒤, 1시간마다)과 조회 실패 격리. 취소된 경기의 정리가 새 경기 폴링을 끊지 않음 | 완료 (`PostponedMatchSchedulerTest`, `MatchSchedulerTest`) |
+| 25 | 시작 시각 후 24시간 동안 Preview → CANCELED (환불). API 무응답이나 LIVE 경기의 Preview 응답으로는 취소하지 않음 | 완료 (`TotalMatchServiceTest`) |
 
 ---
 
@@ -332,7 +360,7 @@
 8. ~~STOMP 인증 (JWT 문서 연계)~~ 완료
 
 ### 배포 전 필요 작업
-- 수동 마이그레이션 실행: `src/main/resources/db/manual/2026-10-09_match_system.sql`
+- 수동 마이그레이션 실행: `src/main/resources/db/manual/`의 SQL (목록과 방법은 README "운영 DB 변경")
     - match_status 컬럼 VARCHAR 변경 + 이전 값(BEFORE/PLAYED/FINISHED/SUSPENDED) 변환
     - UNIQUE 추가 전 중복 데이터 확인
     - 선수 스탯 테이블 재생성 (경기 단위 → 시즌 단위)
@@ -373,4 +401,8 @@
     - 수비 위치 응답의 `defense` 래퍼 미반영 결함 수정
 - 2026-12-30: DB 저장 통합 테스트(`MatchDatabaseIntegrationTest`)에서 찾은 문제 반영
     - `match_play_log.result_description`을 TEXT로 변경 (V3, 수동 SQL `db/manual/2026-12-30_result_description_text.sql`)
+    - `play_event.description`을 TEXT로 변경 (V4, 수동 SQL `db/manual/2026-12-30_play_event_description_text.sql`)
     - 타석 저장이 실패해도 폴링 유지, 저장 실패에도 확정 보류 한도 적용, 한도 기준을 "마지막 진전"으로 변경
+- 2026-12-30: 지연 한도를 24시간으로 통일하고 초과 시 취소·환불로 변경 (`MatchSuspendedUnknownEvent` 제거). 시작하지 않는 경기의 한도도 12시간 → 24시간, 초과 시 취소·환불
+- 2026-12-30: 연기된 경기를 새 경기로 등록 (V5, 수동 SQL `db/manual/2026-12-30_matches_game_pk_start_unique.sql`)
+    - 실제 앱 확인: 베팅 → 연기 → 환불 → 1분 뒤 새 경기 등록 → 다시 베팅 (가상 API + 임시 프록시로 새 날짜 응답 추가)

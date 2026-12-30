@@ -3,8 +3,12 @@ package org.example.mlbbroadcast.match;
 import com.mlbbroadcast.configuration.DefaultProperties;
 import com.mlbbroadcast.external.mlbStatus.MlbApiClient;
 import com.mlbbroadcast.match.enums.MatchStatus;
+import com.mlbbroadcast.match.event.MatchCanceledEvent;
+import com.mlbbroadcast.match.event.MatchEndedPollingEvent;
+import com.mlbbroadcast.match.event.MatchScheduledSaveEvent;
 import com.mlbbroadcast.match.service.MatchStatusService;
 import com.mlbbroadcast.match.service.PlayerIdRemapService;
+import com.mlbbroadcast.match.service.PostponedMatchService;
 import com.mlbbroadcast.match.service.SaveMatchService;
 import com.mlbbroadcast.player.PlayerService;
 import com.mlbbroadcast.player.SeasonStatService;
@@ -27,7 +31,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.annotation.Propagation;
@@ -72,6 +79,7 @@ import static org.mockito.Mockito.mock;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ContextConfiguration(classes = MatchDatabaseIntegrationTest.Config.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
+@RecordApplicationEvents
 class MatchDatabaseIntegrationTest {
 
     static final Path RECORDED = Path.of("statsapi-sim/src/main/resources/recorded"), EVIDENCE = Path.of("statsapi-sim/docs/evidence");
@@ -94,7 +102,7 @@ class MatchDatabaseIntegrationTest {
     @EnableTransactionManagement
     @EnableConfigurationProperties
     @Import({DefaultProperties.class, SaveMatchService.class, MatchStatusService.class, PlayerIdRemapService.class,
-            TeamService.class, PlayerService.class, SeasonStatService.class})
+            TeamService.class, PlayerService.class, SeasonStatService.class, PostponedMatchService.class})
     static class Config {
         @Bean MutableClock clock() { return new MutableClock(Instant.parse("2026-09-20T20:30:00Z")); }
         @Bean RedisUtilities redisUtilities() { return mock(RedisUtilities.class); }
@@ -117,6 +125,8 @@ class MatchDatabaseIntegrationTest {
     @Autowired TeamService teamService;
     @Autowired PlayerService playerService;
     @Autowired SeasonStatService seasonStatService;
+    @Autowired PostponedMatchService postponedMatchService;
+    @Autowired ApplicationEvents events;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
@@ -154,6 +164,126 @@ class MatchDatabaseIntegrationTest {
                     .containsEntry("home_team_score", null)
                     .containsEntry("ended_time", null);
         }
+    }
+
+    // ---------- 연기되어 다시 열리는 경기 (실제 응답: evidence/schedule-postponed-*.json) ----------
+
+    //녹화본은 경기가 모두 끝난 뒤의 응답이라, 연기 직후 시점에 맞게 마지막 항목의 상태만 시작 전으로 바꿈
+    private JsonNode scheduleBeforeMakeup(String file) throws IOException {
+        JsonNode source = JSON.readTree(read(EVIDENCE, file));
+        ((ObjectNode) source.get("dates").get(source.get("dates").size() - 1).at("/games/0/status"))
+                .put("abstractGameState", "Preview").put("detailedState", "Scheduled");
+        return source;
+    }
+
+    private long insertMatch(int gamePk, String status, String start, String ended) {
+        jdbc.update("INSERT INTO matches (home_team_id, visit_team_id, match_status, scheduled_started_time, ended_time, season_year, game_pk) VALUES (30, 11, ?, ?, ?, '2026', ?)", status, start, ended, gamePk);
+        return jdbc.queryForObject("SELECT id FROM matches WHERE game_pk = ? AND scheduled_started_time = ?", Long.class, gamePk, start);
+    }
+
+    private List<String> rows(int gamePk) {
+        return jdbc.queryForList("SELECT CONCAT(DATE_FORMAT(scheduled_started_time, '%Y-%m-%d %H:%i'), ' ', match_status) FROM matches WHERE game_pk = ? ORDER BY scheduled_started_time", String.class, gamePk);
+    }
+
+    @Test
+    @DisplayName("연기(824621): 원래 경기는 취소 + 환불 이벤트, 다시 열리는 경기는 새 행으로 한 번만 저장된다")
+    void postponedThenMakeup() throws IOException {
+        syncTeams();
+        long original = insertMatch(824621, "SCHEDULED", "2026-04-02 20:10:00", null);
+        RESPONSES.put("gamePk=824621", scheduleBeforeMakeup("schedule-postponed-824621.json").toString());
+
+        saveMatchService.syncPostponedGame(824621, LocalDate.of(2026, 4, 15));
+        saveMatchService.syncPostponedGame(824621, LocalDate.of(2026, 4, 15));
+
+        assertThat(rows(824621)).containsExactly("2026-04-02 20:10 CANCELED", "2026-04-03 18:10 SCHEDULED");
+        assertThat(jdbc.queryForObject("SELECT ended_time IS NOT NULL FROM matches WHERE id = ?", Boolean.class, original)).isTrue();
+        assertThat(jdbc.queryForList("SELECT CONCAT(h.external_id, '-', v.external_id) FROM matches m JOIN team_master h ON h.id = m.home_team_id JOIN team_master v ON v.id = m.visit_team_id WHERE m.game_pk = 824621 AND m.match_status = 'SCHEDULED'", String.class)).containsExactly("145-141");
+        assertThat(events.stream(MatchCanceledEvent.class)).containsExactly(new MatchCanceledEvent(original));
+        assertThat(events.stream(MatchEndedPollingEvent.class)).containsExactly(new MatchEndedPollingEvent(original, 824621));
+        assertThat(events.stream(MatchScheduledSaveEvent.class).map(e -> e.match().getScheduledStartedTime()))
+                .containsExactly(LocalDateTime.of(2026, 4, 3, 18, 10));
+    }
+
+    @Test
+    @DisplayName("연기: 매일 하는 일정 동기화(날짜별 조회)로도 같은 결과가 되고, 이후 다시 동기화해도 새 경기는 취소되지 않는다")
+    void postponedByDailySync() throws IOException {
+        syncTeams();
+        insertMatch(824621, "SCHEDULED", "2026-04-02 20:10:00", null);
+        JsonNode dates = scheduleBeforeMakeup("schedule-postponed-824621.json").get("dates");
+        for (JsonNode day : dates) RESPONSES.put("date=" + day.get("date").asString(), "{\"dates\":[" + day + "]}");
+
+        for (int i = 0; i < 2; i++) {
+            saveMatchService.saveScheduledMatches(LocalDate.of(2026, 4, 2));
+            saveMatchService.saveScheduledMatches(LocalDate.of(2026, 4, 3));
+        }
+
+        assertThat(rows(824621)).containsExactly("2026-04-02 20:10 CANCELED", "2026-04-03 18:10 SCHEDULED");
+        assertThat(events.stream(MatchCanceledEvent.class)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("두 번 연기(747139): 두 번째 경기도 취소되고 세 번째 경기가 저장된다. 조회 범위보다 늦은 날짜는 아직 저장하지 않는다")
+    void postponedTwice() throws IOException {
+        syncTeams();
+        insertMatch(747139, "CANCELED", "2024-04-10 23:20:00", "2024-04-10 23:21:00");
+        long second = insertMatch(747139, "SCHEDULED", "2024-09-26 23:20:00", null);
+        RESPONSES.put("gamePk=747139", scheduleBeforeMakeup("schedule-postponed-twice-747139.json").toString());
+
+        saveMatchService.syncPostponedGame(747139, LocalDate.of(2024, 9, 29));
+        assertThat(rows(747139)).containsExactly("2024-04-10 23:20 CANCELED", "2024-09-26 23:20 CANCELED");
+
+        saveMatchService.syncPostponedGame(747139, LocalDate.of(2024, 9, 30));
+        assertThat(rows(747139)).containsExactly("2024-04-10 23:20 CANCELED", "2024-09-26 23:20 CANCELED", "2024-09-30 17:10 SCHEDULED");
+        assertThat(events.stream(MatchCanceledEvent.class)).containsExactly(new MatchCanceledEvent(second));
+    }
+
+    @Test
+    @DisplayName("24시간이 지나 취소한 중단 경기(777861)는 재개 일정이 있어도 새 경기로 등록하지 않는다")
+    void suspendedIsNotMakeup() throws IOException {
+        syncTeams();
+        insertMatch(777861, "CANCELED", "2025-05-19 23:40:00", "2025-05-21 01:28:00");
+        RESPONSES.put("gamePk=777861", scheduleBeforeMakeup("schedule-suspended-777861.json").toString());
+
+        saveMatchService.syncPostponedGame(777861, LocalDate.of(2025, 6, 1));
+
+        assertThat(rows(777861)).containsExactly("2025-05-19 23:40 CANCELED");
+    }
+
+    @Test
+    @DisplayName("처음 저장할 때 이미 연기된 날짜의 항목은 저장하지 않고, 다시 열리는 날짜만 저장한다")
+    void skipPostponedEntryOnFirstSave() throws IOException {
+        syncTeams();
+        RESPONSES.put("gamePk=824621", scheduleBeforeMakeup("schedule-postponed-824621.json").toString());
+
+        saveMatchService.syncPostponedGame(824621, LocalDate.of(2026, 4, 15));
+
+        assertThat(rows(824621)).containsExactly("2026-04-03 18:10 SCHEDULED");
+        assertThat(events.stream(MatchCanceledEvent.class)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("확인 대상: 2일 안에 취소된 경기와 시작 시각이 지났는데 시작하지 않은 경기. 이미 새 경기가 있으면 제외")
+    void postponedLookupTargets() {
+        //현재 시각 2026-09-20 20:30 (UTC)
+        insertMatch(1, "CANCELED", "2026-09-19 17:00:00", "2026-09-19 17:01:00");  //대상
+        insertMatch(2, "CANCELED", "2026-09-17 17:00:00", "2026-09-17 17:01:00");  //2일 지남
+        insertMatch(3, "SCHEDULED", "2026-09-20 17:00:00", null);                  //대상: 시작 시각이 지남
+        insertMatch(4, "SCHEDULED", "2026-09-21 17:00:00", null);                  //시작 전
+        insertMatch(5, "DELAYED", "2026-09-20 17:00:00", null);                    //대상
+        insertMatch(6, "LIVE", "2026-09-20 17:00:00", null);
+        insertMatch(7, "FINAL", "2026-09-20 13:00:00", "2026-09-20 16:00:00");
+        insertMatch(8, "CANCELED", "2026-09-19 17:00:00", "2026-09-19 17:01:00");
+        insertMatch(8, "SCHEDULED", "2026-09-21 17:00:00", null);                  //새 경기가 이미 있음
+
+        assertThat(postponedMatchService.findLookupTargets()).containsExactlyInAnyOrder(1, 3, 5);
+    }
+
+    @Test
+    @DisplayName("DB UNIQUE: 같은 gamePk라도 시작 시각이 다르면 저장되고, 시작 시각까지 같으면 거절된다")
+    void gamePkStartUnique() {
+        insertMatch(9, "CANCELED", "2026-09-19 17:00:00", null);
+        insertMatch(9, "SCHEDULED", "2026-09-20 17:00:00", null);
+        assertThatThrownBy(() -> insertMatch(9, "SCHEDULED", "2026-09-20 17:00:00", null)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     // ---------- 타석 / 투구 ----------
@@ -282,6 +412,24 @@ class MatchDatabaseIntegrationTest {
 
         assertThat(jdbc.queryForObject("SELECT result_description FROM match_play_log WHERE match_id = ? AND at_bat_index = 40", String.class, matchId)).isEqualTo(description);
         assertThat(count("match_play_log")).isEqualTo(79);
+    }
+
+    @Test
+    @DisplayName("255자를 넘는 이벤트 설명도 잘리지 않고 저장되고, 나머지 타석과 이벤트도 모두 저장된다")
+    void longEventDescription() throws IOException {
+        String description = "가".repeat(150) + "a".repeat(150); //300자. 실제 응답에서는 아직 발견되지 않아 임의로 만든 값
+        long matchId = match();
+        ObjectNode source = (ObjectNode) JSON.readTree(read(RECORDED, "playByPlay.json"));
+        ((ObjectNode) source.at("/allPlays/40/playEvents/0/details")).put("description", description);
+        RESPONSES.put("/playByPlay", source.toString());
+
+        saveMatchService.saveAtBat(matchId, GAME_PK);
+
+        assertThat(jdbc.queryForList("""
+                SELECT e.description FROM play_event e JOIN match_play_log l ON l.id = e.match_play_log_id
+                WHERE l.match_id = ? AND l.at_bat_index = 40 ORDER BY e.id LIMIT 1""", String.class, matchId)).containsExactly(description);
+        assertThat(count("match_play_log")).isEqualTo(79);
+        assertThat(count("play_event")).isEqualTo(379);
     }
 
     // ---------- 라인업 / 선수 재매핑 ----------

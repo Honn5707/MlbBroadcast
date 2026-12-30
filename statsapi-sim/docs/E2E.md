@@ -11,6 +11,7 @@
 | 테스트 회원 9명 + 시작 잔액 | `statsapi-sim/seed/04_sim_members.sql` | mysql-sim 초기화에서만 실행. 시작 잔액과 같은 `CHARGE` 기록을 함께 넣어 잔액 불변식을 유지 |
 | JWT 서명 키 | `docker-compose.yml` app-sim `JWT_SECRET` | sim 전용 52자 문자열(HS256에 충분). sim 토큰은 운영 서버에서 검증 실패 |
 | 토큰 발급(단독) | `e2e/sim_token.py` | `python3 -I statsapi-sim/e2e/sim_token.py 3` -> 회원 3 토큰. `--all`(1~9), `--hours`, `--curl`. 키는 compose app-sim `JWT_SECRET`에서 읽음 |
+| 코인 지급(단독) | `e2e/grant_coin.py` | `python3 -I statsapi-sim/e2e/grant_coin.py --id 10 5000` (또는 `--nickname`). 잔액과 `CHARGE` 기록을 한 트랜잭션에서 변경해 잔액 불변식을 유지. mysql-sim에만 접속하므로 운영 DB에는 지급 불가 |
 | 토큰 발급 | `e2e/run_e2e.py` `jwt_for()` | sim 전용 키로 HS256 토큰(`sub` = 회원 id)을 직접 생성. 앱에 발급 API를 추가하지 않음 |
 
 ## 수동 기동 / sim DB 조회

@@ -38,11 +38,13 @@ public class DefaultProperties {
         private String lineUpFields;
         private String DefenseLocationFields;
         private String DefenseLocationIndex;
-        //시작 예정 시간으로부터 이 시간이 지나도 경기가 시작되지 않으면 시작 감지 폴링 종료
+        //시작 예정 시간으로부터 이 시간이 지나도 경기가 시작되지 않으면 취소 처리 + 베팅 환불
         private Duration matchStartPollingLimit;
-        //DELAYED 지속 한도. 시작 전 지연 / 경기 중 지연 (초과 시 MATCH_SUSPENDED_UNKNOWN)
+        //DELAYED 지속 한도. 시작 전 지연 / 경기 중 지연 (초과 시 취소 처리 + 베팅 환불)
         private Duration delayBeforeStartLimit;
         private Duration delayInGameLimit;
+        //취소된 경기가 다시 열리는지 1시간마다 확인하는 기간 (이후에는 매일 일정 동기화가 확인)
+        private Duration postponedLookupWindow;
         //FINAL 응답인데 타석이 완전하지 않을 때 확정을 보류하는 한도 (초과 시 ERROR 로그 후 확정)
         private Duration incompleteFinalLimit;
         //FINAL/CANCELED 확정 후 해당 경기 구독(웹소켓 연결)을 해제하기까지의 시간

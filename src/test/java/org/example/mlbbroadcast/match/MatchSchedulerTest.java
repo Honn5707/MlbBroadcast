@@ -75,7 +75,7 @@ class MatchSchedulerTest {
 
         verify(taskScheduler).scheduleWithFixedDelay(any(Runnable.class), any(Duration.class));
         verify(taskScheduler, never()).schedule(any(Runnable.class), any(Instant.class));
-        assertThat(registry.phaseOf(777)).contains(PollingPhase.STATUS);
+        assertThat(registry.phaseOf(1L)).contains(PollingPhase.STATUS);
     }
 
     @Test
@@ -101,7 +101,7 @@ class MatchSchedulerTest {
 
         verify(status).cancel(false);
         verify(live, never()).cancel(false);
-        assertThat(registry.phaseOf(777)).contains(PollingPhase.LIVE_PLAY);
+        assertThat(registry.phaseOf(1L)).contains(PollingPhase.LIVE_PLAY);
         verify(matchStatusService).recordPollingPhase(1L, PollingPhase.LIVE_PLAY);
     }
 
@@ -115,7 +115,23 @@ class MatchSchedulerTest {
         scheduler.endPolling(1L, 777);
 
         verify(pending).cancel(false);
-        assertThat(registry.phaseOf(777)).isEmpty();
+        assertThat(registry.phaseOf(1L)).isEmpty();
         verify(matchStatusService).recordPollingPhase(1L, null);
+    }
+
+    @Test
+    @DisplayName("연기된 경기(1)의 폴링 종료가 늦게 와도 같은 gamePk로 다시 열린 경기(2)의 폴링은 유지된다")
+    void endingPostponedMatchKeepsMakeupPolling() {
+        ScheduledFuture<?> original = mock(ScheduledFuture.class);
+        ScheduledFuture<?> makeup = mock(ScheduledFuture.class);
+        doReturn(original, makeup).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        scheduler.scheduleMatchStart(match(1L, 777, NOW.plusSeconds(3600)));
+
+        assertThat(scheduler.scheduleMatchStart(match(2L, 777, NOW.plusSeconds(90_000)))).isTrue();
+        scheduler.endPolling(1L, 777);
+
+        verify(original).cancel(false);
+        verify(makeup, never()).cancel(false);
+        assertThat(registry.phaseOf(2L)).contains(PollingPhase.WAITING_START);
     }
 }

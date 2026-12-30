@@ -70,9 +70,9 @@ class TotalMatchServiceTest {
     void setUp() {
         DefaultProperties properties = new DefaultProperties();
         properties.getCurrentPlay().setGameStatusCheckInterval(Duration.ofMinutes(5));
-        properties.getPlayInfo().setMatchStartPollingLimit(Duration.ofHours(12));
-        properties.getPlayInfo().setDelayBeforeStartLimit(Duration.ofHours(12));
-        properties.getPlayInfo().setDelayInGameLimit(Duration.ofHours(6));
+        properties.getPlayInfo().setMatchStartPollingLimit(Duration.ofHours(24));
+        properties.getPlayInfo().setDelayBeforeStartLimit(Duration.ofHours(24));
+        properties.getPlayInfo().setDelayInGameLimit(Duration.ofHours(24));
         properties.getPlayInfo().setIncompleteFinalLimit(Duration.ofMinutes(30));
         properties.getMlbApiRetry().setInitialDelay(Duration.ofSeconds(5));
         properties.getMlbApiRetry().setMaxDelay(Duration.ofSeconds(60));
@@ -233,44 +233,89 @@ class TotalMatchServiceTest {
             verify(eventPublisher).publishEvent(new MatchStartedEvent(MATCH_ID, GAME_PK));
         }
 
-        @Test
-        @DisplayName("[10-5] 시작 전 DELAYED가 12시간을 넘으면 MATCH_SUSPENDED_UNKNOWN + 이벤트 + 폴링 종료")
-        void delayedBeforeStartOver12h() {
-            Matches match = scheduledMatch();
-            apiStatus("Preview", "Delayed Start");
-
-            service.checkMatchStatus(MATCH_ID, GAME_PK);
-            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.DELAYED);
-
-            clock.advance(Duration.ofHours(11));
-            service.checkMatchStatus(MATCH_ID, GAME_PK);
-            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.DELAYED);
-
-            clock.advance(Duration.ofHours(1).plusMinutes(1));
-            service.checkMatchStatus(MATCH_ID, GAME_PK);
-
-            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.MATCH_SUSPENDED_UNKNOWN);
-            verify(eventPublisher).publishEvent(new MatchSuspendedUnknownEvent(MATCH_ID));
+        private void assertCanceledOnce(Matches match) {
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.CANCELED);
+            assertThat(match.getEndedTime()).as("보정 스캔 대상이 되도록 종료 시각 기록").isEqualTo(utc(clock.instant()));
+            verify(eventPublisher, times(1)).publishEvent(new MatchCanceledEvent(MATCH_ID)); //베팅 환불 트리거
             verify(eventPublisher).publishEvent(new MatchEndedPollingEvent(MATCH_ID, GAME_PK));
         }
 
+        private void assertStillDelayed(Matches match) {
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.DELAYED);
+            verify(eventPublisher, never()).publishEvent(any(MatchCanceledEvent.class));
+            verify(eventPublisher, never()).publishEvent(any(MatchEndedPollingEvent.class));
+        }
+
         @Test
-        @DisplayName("[10-6] LIVE 중 지연이 6시간을 넘으면 MATCH_SUSPENDED_UNKNOWN")
-        void delayedInGameOver6h() {
+        @DisplayName("[10-5] 시작 전 DELAYED: 24시간까지는 계속 확인하고, 넘으면 취소(환불) + 폴링 종료")
+        void delayedBeforeStartOver24h() {
+            Matches match = scheduledMatch();
+            apiStatus("Preview", "Delayed Start");
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+
+            clock.advance(Duration.ofHours(24));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertStillDelayed(match);
+
+            clock.advance(Duration.ofMinutes(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertCanceledOnce(match);
+        }
+
+        @Test
+        @DisplayName("[10-6] 경기 중 DELAYED: 24시간까지는 계속 확인하고, 넘으면 취소(환불) + 폴링 종료. 점수와 승리팀은 저장하지 않음")
+        void delayedInGameOver24h() {
             Matches match = liveMatch();
             staleLivePolling();
             apiStatus("Live", "Delayed");
             service.fetchCurrentPlayData(MATCH_ID, GAME_PK);
 
-            clock.advance(Duration.ofHours(5));
+            clock.advance(Duration.ofHours(24));
             service.checkMatchStatus(MATCH_ID, GAME_PK);
-            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.DELAYED);
+            assertStillDelayed(match);
 
-            clock.advance(Duration.ofHours(1).plusMinutes(1));
+            clock.advance(Duration.ofMinutes(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertCanceledOnce(match);
+            assertThat(match.getWinSide()).isNull();
+        }
+
+        @Test
+        @DisplayName("다음 날 재개(실제 gamePk 717375: 20시간 43분 뒤): 취소하지 않고 LIVE로 복귀해 중계를 이어간다")
+        void resumedNextDay() {
+            Matches match = liveMatch();
+            staleLivePolling();
+            apiStatus("Live", "Suspended: Rain");
+            service.fetchCurrentPlayData(MATCH_ID, GAME_PK);
+
+            clock.advance(Duration.ofHours(20).plusMinutes(43));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertStillDelayed(match);
+
+            apiStatus("Live", "In Progress");
             service.checkMatchStatus(MATCH_ID, GAME_PK);
 
-            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.MATCH_SUSPENDED_UNKNOWN);
-            verify(eventPublisher).publishEvent(new MatchSuspendedUnknownEvent(MATCH_ID));
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+            assertThat(match.getDelayedSince()).isNull();
+            verify(eventPublisher).publishEvent(new MatchStartedEvent(MATCH_ID, GAME_PK));
+            verify(eventPublisher, never()).publishEvent(any(MatchCanceledEvent.class));
+        }
+
+        @Test
+        @DisplayName("지연된 경기가 시작 전 상태(Preview)로 응답되어도 폴링을 끝내지 않고, 24시간을 넘으면 취소한다")
+        void delayedThenPreview() {
+            Matches match = scheduledMatch();
+            apiStatus("Preview", "Delayed Start");
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+
+            apiStatus("Preview", "Pre-Game");
+            clock.advance(Duration.ofHours(13));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertStillDelayed(match);
+
+            clock.advance(Duration.ofHours(11).plusMinutes(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertCanceledOnce(match);
         }
 
         @Test
@@ -537,15 +582,48 @@ class TotalMatchServiceTest {
         }
 
         @Test
-        @DisplayName("시작 예정 후 12시간이 지나도 Preview면 폴링을 종료한다 (상태는 SCHEDULED 유지)")
-        void startPollingExpired() {
-            Matches match = match(MatchStatus.SCHEDULED, utc(T0).minusHours(13));
+        @DisplayName("시작 예정 후 24시간까지 Preview면 계속 확인하고, 넘으면 취소(환불) + 폴링 종료")
+        void notStartedOver24h() {
+            Matches match = match(MatchStatus.SCHEDULED, utc(T0).minusHours(24));
             apiStatus("Preview", "Scheduled");
 
             service.checkMatchStatus(MATCH_ID, GAME_PK);
-
             assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.SCHEDULED);
+            verify(eventPublisher, never()).publishEvent(any());
+
+            clock.advance(Duration.ofMinutes(1));
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.CANCELED);
+            assertThat(match.getEndedTime()).isEqualTo(utc(clock.instant()));
+            verify(eventPublisher, times(1)).publishEvent(new MatchCanceledEvent(MATCH_ID)); //베팅 환불 트리거
             verify(eventPublisher).publishEvent(new MatchEndedPollingEvent(MATCH_ID, GAME_PK));
+        }
+
+        @Test
+        @DisplayName("시작 예정 후 24시간이 지났어도 API가 응답하지 않으면 취소하지 않고, 이미 끝난 경기면 FINAL로 확정한다")
+        void notCanceledWithoutPreviewResponse() {
+            Matches match = match(MatchStatus.SCHEDULED, utc(T0).minusHours(30));
+
+            service.checkMatchStatus(MATCH_ID, GAME_PK); //상태 응답 없음
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.SCHEDULED);
+
+            apiFinal(3, 1);
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.FINAL);
+            verify(eventPublisher, never()).publishEvent(any(MatchCanceledEvent.class));
+        }
+
+        @Test
+        @DisplayName("이미 시작한(LIVE) 경기가 잠시 Preview로 응답되면 24시간이 지났어도 취소하지 않고 계속 확인한다")
+        void livePreviewGlitch() {
+            Matches match = match(MatchStatus.LIVE, utc(T0).minusHours(25));
+            match.matchStartTimeSet(utc(T0).minusHours(25));
+            apiStatus("Preview", "Pre-Game");
+
+            service.checkMatchStatus(MATCH_ID, GAME_PK);
+
+            assertThat(match.getMatchStatus()).isEqualTo(MatchStatus.LIVE);
+            verify(eventPublisher, never()).publishEvent(any());
         }
 
         @Test

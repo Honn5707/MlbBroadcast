@@ -89,6 +89,18 @@ public record GamesItem(
 	String seasonDisplay,
 
 	@JsonProperty("status")
-	Status status
+	Status status,
+
+	//연기된 원래 날짜 항목: 새 시작 시각
+	@JsonProperty("rescheduleDate")
+	String rescheduleDate,
+
+	//연기되어 다시 열리는 항목: 원래 시작 시각
+	@JsonProperty("rescheduledFrom")
+	String rescheduledFrom,
+
+	//중단되었다가 재개되는 항목: 원래 시작 시각
+	@JsonProperty("resumedFrom")
+	String resumedFrom
 ) {
 }

@@ -39,6 +39,10 @@ public class MlbApiClient {
         //스케쥴 로직 변경-> date가
         return restClient.get().uri("/v1/schedule?sportId=1&date={localDate}", localDate).retrieve().body(ScheduledListResponse.class);
     }
+    //한 경기의 일정. 연기된 경기는 원래 날짜와 새 날짜 항목이 함께 옴
+    public ScheduledListResponse getScheduleOfGame(int gamePk){
+        return restClient.get().uri("/v1/schedule?sportId=1&gamePk={gamePk}", gamePk).retrieve().body(ScheduledListResponse.class);
+    }
     public CurrentPlayResponse getCurrentPlay(int gamePk){
         return restClient.get().uri("/v1/game/{gamePk}/playByPlay?fields="+ currentPlayProperties.getCurrentPlayFields(), gamePk).retrieve().body(CurrentPlayResponse.class);
     }

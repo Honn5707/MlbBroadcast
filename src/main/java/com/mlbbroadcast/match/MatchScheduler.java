@@ -26,7 +26,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.concurrent.ScheduledFuture;
 
-//경기별 폴링 등록/전환/종료. 중복 방어는 PollingRegistry(gamePk 키)가 담당
+//경기별 폴링 등록/전환/종료. 중복 방어는 PollingRegistry(matchId 키)가 담당
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -85,15 +85,15 @@ public class MatchScheduler {
         PollingPhase phase;
         if(startAt.isAfter(clock.instant())){
             phase = PollingPhase.WAITING_START;
-            registered = pollingRegistry.register(gamePk, phase,
+            registered = pollingRegistry.register(matchId, phase,
                     () -> taskScheduler.schedule(() -> startStatusPolling(matchId, gamePk), startAt));
         } else {
             phase = PollingPhase.STATUS;
-            registered = pollingRegistry.register(gamePk, phase, () -> statusPollingTask(matchId, gamePk));
+            registered = pollingRegistry.register(matchId, phase, () -> statusPollingTask(matchId, gamePk));
         }
 
         if(!registered){
-            log.info("이미 폴링이 등록된 경기라 등록 거부: matㅇㅁㅇㅇㅇchId={}, gamePk={}", matchId, gamePk);
+            log.info("이미 폴링이 등록된 경기라 등록 거부: matchId={}, gamePk={}", matchId, gamePk);
             return false;
         }
         matchStatusService.recordPollingPhase(matchId, phase);
@@ -102,20 +102,20 @@ public class MatchScheduler {
     }
 
     public void startStatusPolling(Long matchId, int gamePk){
-        pollingRegistry.replace(gamePk, PollingPhase.STATUS, () -> statusPollingTask(matchId, gamePk));
+        pollingRegistry.replace(matchId, PollingPhase.STATUS, () -> statusPollingTask(matchId, gamePk));
         matchStatusService.recordPollingPhase(matchId, PollingPhase.STATUS);
         log.info("status 폴링 시작: matchId={}, gamePk={}", matchId, gamePk);
     }
 
     public void startLivePolling(Long matchId, int gamePk){
-        pollingRegistry.replace(gamePk, PollingPhase.LIVE_PLAY,
+        pollingRegistry.replace(matchId, PollingPhase.LIVE_PLAY,
                 () -> taskScheduler.scheduleWithFixedDelay(() -> totalMatchService.fetchCurrentPlayData(matchId, gamePk), LIVE_POLLING_DELAY));
         matchStatusService.recordPollingPhase(matchId, PollingPhase.LIVE_PLAY);
         log.info("타석 폴링 시작: matchId={}, gamePk={}", matchId, gamePk);
     }
 
     public void endPolling(Long matchId, int gamePk){
-        pollingRegistry.cancel(gamePk);
+        pollingRegistry.cancel(matchId);
         matchStatusService.recordPollingPhase(matchId, null);
         log.info("폴링 종료: matchId={}, gamePk={}", matchId, gamePk);
     }

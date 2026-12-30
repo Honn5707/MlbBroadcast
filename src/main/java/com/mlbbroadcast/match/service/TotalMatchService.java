@@ -13,7 +13,6 @@ import com.mlbbroadcast.match.event.MatchEndedPollingEvent;
 import com.mlbbroadcast.match.event.MatchFinalizedEvent;
 import com.mlbbroadcast.match.event.MatchStartedEvent;
 import com.mlbbroadcast.match.event.MatchStatusPollingEvent;
-import com.mlbbroadcast.match.event.MatchSuspendedUnknownEvent;
 import com.mlbbroadcast.match.repositories.MatchesRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -92,8 +91,12 @@ public class TotalMatchService {
             case DELAYED -> onDelayed(match, false);
             case FINAL -> finalizeMatch(match, state);
             case CANCELED -> cancelMatch(match);
-            //시작 전 상태가 계속되면 일정 한도까지만 대기
-            default -> stopIfStartPollingExpired(match);
+            default -> {
+                //지연된 경기가 재개 전에 시작 전 상태(Preview)로 응답되어도 지연 한도를 계속 적용 (폴링만 끝나면 베팅이 묶임)
+                if(match.getMatchStatus() == MatchStatus.DELAYED) onDelayed(match, false);
+                //시작 전 상태가 계속되면 한도까지만 대기
+                else cancelIfNotStarted(match);
+            }
         }
     }
 
@@ -162,7 +165,8 @@ public class TotalMatchService {
         retryExecutor.execute("line-up:" + matchId, () -> saveMatchService.saveBattingOrderLineUp(matchId));
     }
 
-    //DELAYED: 시작 전 지연은 12시간, 경기 중 지연은 6시간까지 status 반복 조회 후 상태 불명 처리
+    //DELAYED: 재개될 때까지 status 반복 조회. 한도(24시간) 안에 재개되지 않으면 취소 처리 -> 베팅 전액 환불
+    //(2023~2026년 중단 후 다음 날 재개된 12경기 모두 지연 시작 후 21시간 안에 재개됨)
     private void onDelayed(Matches match, boolean fromLivePolling){
         MatchStatusService.Transition transition = matchStatusService.changeStatus(match.getId(), MatchStatus.DELAYED, now());
         if(transition.outcome() == MatchStatusService.Outcome.REJECTED || transition.outcome() == MatchStatusService.Outcome.NOT_FOUND) return;
@@ -173,12 +177,8 @@ public class TotalMatchService {
                 : properties.getPlayInfo().getDelayInGameLimit();
 
         if(now().isAfter(updated.getDelayedSince().plus(limit))){
-            MatchStatusService.Transition suspended = matchStatusService.changeStatus(match.getId(), MatchStatus.MATCH_SUSPENDED_UNKNOWN, now());
-            if(suspended.changed()){
-                log.warn("지연 한도({}) 초과로 상태 불명 처리: matchId={}", limit, match.getId());
-                eventPublisher.publishEvent(new MatchSuspendedUnknownEvent(match.getId()));
-            }
-            endPolling(match);
+            log.warn("지연 한도({}) 안에 재개되지 않아 취소 처리: matchId={}, 지연 시작={}", limit, match.getId(), updated.getDelayedSince());
+            cancelMatch(updated);
             return;
         }
         if(fromLivePolling){
@@ -238,12 +238,14 @@ public class TotalMatchService {
         if(transition.outcome() != MatchStatusService.Outcome.REJECTED) endPolling(match);
     }
 
-    private void stopIfStartPollingExpired(Matches match){
-        LocalDateTime limit = match.getScheduledStartedTime().plus(properties.getPlayInfo().getMatchStartPollingLimit());
-        if(now().isAfter(limit)){
-            log.warn("시작 예정 시간으로부터 {} 이상 경기가 시작되지 않아 폴링을 종료합니다: matchId={}",
-                    properties.getPlayInfo().getMatchStartPollingLimit(), match.getId());
-            endPolling(match);
+    //시작 시각이 지나고 한도(24시간)까지 시작 전 상태면 취소 처리 -> 베팅 전액 환불 (연기/취소 표시 없이 열리지 않은 경기)
+    private void cancelIfNotStarted(Matches match){
+        //이미 시작한 경기의 시작 전 응답은 역행이므로 무시하고 다음 폴링에서 다시 확인
+        if(match.getMatchStatus() == MatchStatus.LIVE) return;
+        Duration limit = properties.getPlayInfo().getMatchStartPollingLimit();
+        if(now().isAfter(match.getScheduledStartedTime().plus(limit))){
+            log.warn("시작 예정 시각에서 {} 안에 시작되지 않아 취소 처리: matchId={}, 시작 예정={}", limit, match.getId(), match.getScheduledStartedTime());
+            cancelMatch(match);
         }
     }
 

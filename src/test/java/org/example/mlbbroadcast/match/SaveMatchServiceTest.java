@@ -13,6 +13,7 @@ import com.mlbbroadcast.match.entities.MatchplayLog;
 import com.mlbbroadcast.match.enums.MatchStatus;
 import com.mlbbroadcast.match.event.MatchScheduledSaveEvent;
 import com.mlbbroadcast.match.repositories.*;
+import com.mlbbroadcast.match.service.PostponedMatchService;
 import com.mlbbroadcast.match.service.SaveMatchService;
 import com.mlbbroadcast.player.entity.PlayerMaster;
 import com.mlbbroadcast.player.repository.PlayerMasterRepository;
@@ -58,6 +59,7 @@ class SaveMatchServiceTest {
     @Mock ApplicationEventPublisher eventPublisher;
     @Mock DefaultProperties properties;
     @Mock RedisUtilities redis;
+    @Mock PostponedMatchService postponedMatchService;
     //실제 TransactionTemplate + 가짜 트랜잭션 매니저: 트랜잭션 시작/커밋 시점을 검증
     PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
     @Spy TransactionTemplate transactionTemplate = new TransactionTemplate(txManager);

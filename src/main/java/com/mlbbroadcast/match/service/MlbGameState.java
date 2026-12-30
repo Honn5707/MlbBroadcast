@@ -29,7 +29,7 @@ public record MlbGameState(MatchStatus status, Integer homeRuns, Integer awayRun
 
         if(detailed.contains("postponed") || detailed.contains("cancelled") || detailed.contains("canceled"))
             return MatchStatus.CANCELED;
-        //서스펜디드(다른 날 재개)도 지연으로 보고, 지연 한도 초과 시 MATCH_SUSPENDED_UNKNOWN으로 처리
+        //서스펜디드(다른 날 재개)도 지연으로 보고, 지연 한도(24시간) 초과 시 취소로 처리
         if(detailed.contains("delayed") || detailed.contains("suspended"))
             return MatchStatus.DELAYED;
 

@@ -17,15 +17,15 @@ class InMemoryPollingRegistryTest {
     final InMemoryPollingRegistry registry = new InMemoryPollingRegistry();
 
     @Test
-    @DisplayName("[10-2] 같은 gamePk를 두 번 등록하면 두 번째는 거부되고 작업도 시작되지 않는다")
+    @DisplayName("[10-2] 같은 matchId를 두 번 등록하면 두 번째는 거부되고 작업도 시작되지 않는다")
     void rejectDuplicate() {
         AtomicInteger started = new AtomicInteger();
 
-        assertThat(registry.register(777, PollingPhase.STATUS, () -> { started.incrementAndGet(); return mock(ScheduledFuture.class); })).isTrue();
-        assertThat(registry.register(777, PollingPhase.WAITING_START, () -> { started.incrementAndGet(); return mock(ScheduledFuture.class); })).isFalse();
+        assertThat(registry.register(777L, PollingPhase.STATUS, () -> { started.incrementAndGet(); return mock(ScheduledFuture.class); })).isTrue();
+        assertThat(registry.register(777L, PollingPhase.WAITING_START, () -> { started.incrementAndGet(); return mock(ScheduledFuture.class); })).isFalse();
 
         assertThat(started).hasValue(1);
-        assertThat(registry.phaseOf(777)).contains(PollingPhase.STATUS);
+        assertThat(registry.phaseOf(777L)).contains(PollingPhase.STATUS);
     }
 
     @Test
@@ -33,32 +33,32 @@ class InMemoryPollingRegistryTest {
     void replace() {
         ScheduledFuture<?> status = mock(ScheduledFuture.class);
         ScheduledFuture<?> live = mock(ScheduledFuture.class);
-        registry.register(777, PollingPhase.STATUS, () -> status);
+        registry.register(777L, PollingPhase.STATUS, () -> status);
 
-        registry.replace(777, PollingPhase.LIVE_PLAY, () -> live);
+        registry.replace(777L, PollingPhase.LIVE_PLAY, () -> live);
 
         verify(status).cancel(false);
         verify(live, never()).cancel(false);
-        assertThat(registry.phaseOf(777)).contains(PollingPhase.LIVE_PLAY);
+        assertThat(registry.phaseOf(777L)).contains(PollingPhase.LIVE_PLAY);
     }
 
     @Test
     @DisplayName("취소하면 작업이 취소되고 다시 등록할 수 있다")
     void cancelThenRegister() {
         ScheduledFuture<?> future = mock(ScheduledFuture.class);
-        registry.register(777, PollingPhase.STATUS, () -> future);
+        registry.register(777L, PollingPhase.STATUS, () -> future);
 
-        registry.cancel(777);
+        registry.cancel(777L);
 
         verify(future).cancel(false);
-        assertThat(registry.phaseOf(777)).isEmpty();
-        assertThat(registry.register(777, PollingPhase.STATUS, () -> mock(ScheduledFuture.class))).isTrue();
+        assertThat(registry.phaseOf(777L)).isEmpty();
+        assertThat(registry.register(777L, PollingPhase.STATUS, () -> mock(ScheduledFuture.class))).isTrue();
     }
 
     @Test
-    @DisplayName("다른 gamePk는 서로 영향을 주지 않는다")
+    @DisplayName("다른 matchId는 서로 영향을 주지 않는다")
     void independentKeys() {
-        assertThat(registry.register(1, PollingPhase.STATUS, () -> mock(ScheduledFuture.class))).isTrue();
-        assertThat(registry.register(2, PollingPhase.STATUS, () -> mock(ScheduledFuture.class))).isTrue();
+        assertThat(registry.register(1L, PollingPhase.STATUS, () -> mock(ScheduledFuture.class))).isTrue();
+        assertThat(registry.register(2L, PollingPhase.STATUS, () -> mock(ScheduledFuture.class))).isTrue();
     }
 }

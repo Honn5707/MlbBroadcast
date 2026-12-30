@@ -28,7 +28,7 @@ MVP 단계에서는 모놀리식으로 개발하며, 트래픽 테스트를 거�
 | 회원가입·로그인 (Google), JWT 인증 | ✅ (Kakao, Naver는 미구현) |
 | 비시즌 검증용 가상 MLB API (`statsapi-sim`) | ✅ |
 | 최애 선수 | 🔶 테이블만 있음, API 없음 |
-| 코인 획득 (미션 등) | ⬜ 계획. 신규 회원은 0코인으로 시작하므로 아직 실제 베팅은 할 수 없음 |
+| 코인 획득 (미션 등) | ⬜ 계획. 신규 회원은 0코인으로 시작하므로 아직 실제 베팅은 할 수 없음 (sim에서는 스크립트로 지급) |
 | 구글 로그인 `state`·PKCE 검증 | ✅ ([설계](src/main/java/docs/design/AuthSystem/AuthSystem.md)) |
 | 경기별 채팅, POG, 뱃지, 코인 상점 | ⬜ 계획 |
 
@@ -46,7 +46,8 @@ MVP 단계에서는 모놀리식으로 개발하며, 트래픽 테스트를 거�
 ### 정산
 - 경기 종료(FINAL)를 확정하면 자동으로 정산한다
 - 적중: `베팅액 × 배율` 지급. 배율 = `2.05 − (승리 팀 베팅 합 / 전체 베팅 합)`, 1.05 ~ 2.05
-- 경기 취소(진행 중 취소 포함)나 무승부: 전액 환불
+- 경기 취소(진행 중 취소 포함)나 무승부: 전액 환불. 지연·중단된 경기는 24시간 안에 재개되지 않으면, 예정된 경기는 시작 시각 후 24시간 안에 시작하지 않으면 취소로 처리
+- 연기된 경기: 바로 환불하고, 새 날짜의 경기를 새로 등록해 다시 베팅할 수 있다
 - 정산이 누락되면 1분 주기의 보정 스캔이 다시 처리한다
 
 ### 계획 중인 기능
@@ -69,6 +70,27 @@ docker compose --profile sim down && docker compose --profile sim up -d --build
 
 - sim은 시작할 때마다 빈 DB와 시드 데이터로 시작하고, 5분 뒤 시작하는 가상 경기 1개를 만든다
 - sim용 토큰 발급: `python3 -I statsapi-sim/e2e/sim_token.py 1`
+- sim용 코인 지급: `python3 -I statsapi-sim/e2e/grant_coin.py --id 10 5000` (인자 없이 실행하면 회원 목록과 잔액)
+- 직접 가입한 회원으로 sim에서 베팅하려면 `SIM_APP_PORT=8080`으로 띄운다. 구글 복귀 주소가 8080으로 등록되어 있기 때문이다 (main과 동시에 실행 불가)
+
+### 운영 DB 변경
+
+앱은 기존 컬럼 타입과 UNIQUE를 바꾸지 않으므로, 이미 만들어진 main DB에는 아래 SQL을 **경기가 없는 시간에 직접 한 번씩** 실행한다. sim과 테스트 DB에는 자동으로 적용된다.
+
+| 파일 (`src/main/resources/db/manual/`) | 내용 | 실행하지 않으면 |
+|---|---|---|
+| `2026-12-30_result_description_text.sql` | 타석 설명을 TEXT로 변경 | 255자를 넘는 타석부터 저장 실패 |
+| `2026-12-30_play_event_description_text.sql` | 이벤트 설명을 TEXT로 변경 | 255자를 넘는 이벤트가 있는 타석부터 저장 실패 |
+| `2026-12-30_matches_game_pk_start_unique.sql` | 경기 UNIQUE를 (game_pk, 시작 시각)으로 변경 | 연기되어 다시 열리는 경기를 저장하지 못함 |
+
+이전 변경(`2026-10-09_match_system.sql`, `2026-11-20_bet_system.sql`)도 같은 폴더에 있다. 실행 전에 파일 안의 설명을 확인한다.
+
+```bash
+# main의 mysql이 떠 있을 때, 프로젝트 루트에서 (세 파일 모두 다시 실행해도 안전)
+for f in src/main/resources/db/manual/2026-12-30_*.sql; do
+  docker compose --profile main exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < "$f"
+done
+```
 
 ## 테스트
 

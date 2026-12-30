@@ -321,6 +321,8 @@ sequenceDiagram
 - 플레이어 등급에 따른 최대 베팅액 적용
 - 베팅 수정 도메인 분리
 - 코인 획득 방법 (2026-12-30 결정): 신규 회원은 0코인으로 시작하고, 추후 미션 등으로 얻는다. 가입 보너스는 주지 않는다. 그 전까지 베팅 검증은 테스트에서 코인을 직접 넣어 진행한다
+    - 자동 테스트: `NewMemberBetIntegrationTest` (구글 로그인 → 가입 → 0코인 `LACK_COIN` → 지급 → 베팅 → 정산, 실제 MySQL)
+    - 가상 환경: `statsapi-sim/e2e/grant_coin.py`로 지급. 2026-12-30 실제 앱에서 가입 → `LACK_COIN` → 1000 지급 → 600 베팅 → 잔액 400 확인
 - **(변경: 추가)** FAILED Bet 수동 처리 도구(관리자 API 또는 운영 스크립트)
 - ~~동시성 통합 테스트(실제 MySQL, Testcontainers)~~ 완료 (`BetDatabaseIntegrationTest`, `BetLockTimeoutIntegrationTest`)
 - 외부 API 장애가 길어져 PENDING이 오래 유지될 때 운영자 알림
@@ -355,7 +357,8 @@ sequenceDiagram
 
 ### 8.3 남은 결정 사항 `[미결]`
 
-- MATCH_SUSPENDED_UNKNOWN 경기의 베팅 처리: 현재는 FINAL/CANCELED가 될 때까지 PENDING으로 유지. 끝내 확정되지 않으면 환불할지, 언제 할지
+- (2026-12-30 결정) 중단·지연된 경기: 24시간 안에 재개되면 베팅을 그대로 유지하고, 재개되지 않으면 경기를 CANCELED로 바꿔 전액 환불. 시작 시각 후 24시간 동안 시작하지 않은 경기도 같음
+- (2026-12-30 결정) 연기된 경기: 바로 CANCELED로 바꿔 전액 환불. 새 날짜의 경기는 같은 `gamePk`의 새 경기(다른 `match_id`)로 등록되므로, 환불받은 회원도 `UNIQUE(member_id, match_id)`에 걸리지 않고 다시 베팅할 수 있음 (실제 앱 확인: 환불 후 같은 회원의 재베팅 성공)
 - 보정 스캔 범위(2일)를 지나도 PENDING/ERROR인 Bet 처리: 현재는 더 이상 스캔하지 않음
 - FAILED Bet의 처리 주체·절차
 - 락 타임아웃 3초가 매치 시스템의 경기 락에도 적용되는 것(기본 50초 → 3초) 확인. 경기 락 트랜잭션은 DB 작업만 해서 짧으므로 문제는 없을 것으로 봄

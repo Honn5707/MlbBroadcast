@@ -10,9 +10,13 @@ default-properties:
     line-up-fields: "teams,away,home,batters,pitchers,bullpen,battingOrder"
     defense-location-fields: "defense,catcher,first,second,third,shortstop,left,right,center,id"
     defense-location-index: "DefenseLocationIndex:"
-    match-start-polling-limit: 12h
-    delay-before-start-limit: 12h
-    delay-in-game-limit: 6h
+    #시작 예정 시각 후 이 시간이 지나도 시작되지 않으면 취소 처리 + 베팅 전액 환불
+    match-start-polling-limit: 24h
+    #지연 시작 후 이 시간 안에 재개되지 않으면 취소 처리 + 베팅 전액 환불 (시작 전 지연 / 경기 중 지연)
+    delay-before-start-limit: 24h
+    delay-in-game-limit: 24h
+    #취소된 경기가 새 날짜로 다시 열리는지 1시간마다 확인하는 기간 (이후에는 매일 일정 동기화가 확인)
+    postponed-lookup-window: 2d
     #FINAL 응답인데 타석이 완전하지 않을 때 확정을 보류하는 한도. 초과하면 ERROR 로그 후 확정 (베팅이 계속 묶이지 않도록)
     incomplete-final-limit: 30m
     ended-match-disconnect-delay: 10m

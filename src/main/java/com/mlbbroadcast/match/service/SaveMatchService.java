@@ -59,6 +59,7 @@ public class SaveMatchService {
     private final DefaultProperties properties;
     private final RedisUtilities redis;
     private final TransactionTemplate transactionTemplate;
+    private final PostponedMatchService postponedMatchService;
 
 
     //해당 날짜의 일정을 조회해 없는 경기는 저장, 상태 불명(MATCH_SUSPENDED_UNKNOWN) 경기는 시작 시각 갱신 후 폴링 재등록
@@ -71,14 +72,32 @@ public class SaveMatchService {
             return;
         }
 
-        List<GamesItem> gamesItemList = response.dates().getFirst().games();
-        transactionTemplate.executeWithoutResult(status -> persistScheduledMatches(gamesItemList));
+        saveGames(response.dates().getFirst().games());
+    }
+
+    //취소된 경기 하나의 일정을 조회해, lastDate(MLB 날짜)까지의 새 날짜가 있으면 새 경기로 저장
+    public void syncPostponedGame(int gamePk, LocalDate lastDate){
+        ScheduledListResponse response = mlbApiClient.getScheduleOfGame(gamePk);
+        if(response == null || response.dates() == null) return;
+        List<GamesItem> games = response.dates().stream()
+                .filter(day -> !LocalDate.parse(day.date()).isAfter(lastDate))
+                .flatMap(day -> day.games().stream()).toList();
+        if(!games.isEmpty()) saveGames(games);
+    }
+
+    //일일 동기화와 연기 경기 확인이 동시에 같은 경기를 저장하지 않도록 직렬화 (단일 인스턴스 전제, DB UNIQUE가 최종 방어)
+    //연기 취소를 먼저 커밋해야 새 경기를 등록할 수 있음
+    private synchronized void saveGames(List<GamesItem> games){
+        postponedMatchService.cancelPostponed(games);
+        //연기/취소된 날짜의 항목은 저장 대상이 아님 (열리지 않는 경기)
+        List<GamesItem> playable = games.stream().filter(game -> !PostponedMatchService.isOff(game)).toList();
+        if(!playable.isEmpty()) transactionTemplate.executeWithoutResult(status -> persistScheduledMatches(playable));
     }
 
     private void persistScheduledMatches(List<GamesItem> gamesItemList){
         Map<Integer, TeamMaster> activeTeams = teamMasterRepository.findAllByIsActive(true).stream().collect(Collectors.toMap(TeamMaster::getExternalId, team->team));
         Map<Integer, Matches> existingMatches = matchesRepository.findAllByGamePkIn(gamesItemList.stream().map(GamesItem::gamePk).toList())
-                .stream().collect(Collectors.toMap(Matches::getGamePk, match -> match));
+                .stream().collect(Collectors.toMap(Matches::getGamePk, match -> match, PostponedMatchService::later));
 
         //다음날 일정 동기화에서 같은 gamePk를 만나면 상태를 다시 확인하도록 폴링 재등록
         //수정 대상만 락을 걸어 다시 조회 (락 순서를 id 오름차순으로 고정해 교착 방지), 락 획득 후 상태를 다시 확인
@@ -95,7 +114,8 @@ public class SaveMatchService {
                 });
 
         List<Matches> matchesList = gamesItemList.stream()
-                .filter(gamesItem ->!existingMatches.containsKey(gamesItem.gamePk()))
+                .filter(gamesItem -> !existingMatches.containsKey(gamesItem.gamePk())
+                        || PostponedMatchService.isMakeupOf(gamesItem, existingMatches.get(gamesItem.gamePk())))
                 .filter(gamesItem -> activeTeams.containsKey(gamesItem.teams().home().team().id()) && activeTeams.containsKey(gamesItem.teams().away().team().id()))
                 .map(gamesItem ->
             {
@@ -255,7 +275,7 @@ public class SaveMatchService {
 
     }
 
-    private LocalDateTime toUtc(String gameDate){
+    static LocalDateTime toUtc(String gameDate){
         return Instant.parse(gameDate).atZone(ZoneId.of("UTC")).toLocalDateTime();
     }
 

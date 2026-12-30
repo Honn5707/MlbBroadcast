@@ -26,7 +26,8 @@ public class PlayEvent {
 
     @Column(name = "pitch_index",nullable = true)
     private Integer pitchIndex;
-    @Column(name ="description", nullable = true)
+    //외부 API 문장이라 길이를 정할 수 없음 (MatchplayLog.resultDescription과 같은 이유)
+    @Column(name ="description", nullable = true, columnDefinition = "TEXT")
     private String description;
 
 

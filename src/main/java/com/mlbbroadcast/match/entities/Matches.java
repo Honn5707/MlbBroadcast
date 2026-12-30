@@ -16,8 +16,9 @@ import org.springframework.data.jpa.repository.Lock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+//연기된 경기는 CANCELED로 남기고, 다시 열리는 경기를 같은 gamePk의 새 행으로 저장 (환불된 베팅 기록 유지, 새 경기에 다시 베팅 가능)
 @Entity
-@Table(name = "Matches", uniqueConstraints = @UniqueConstraint(name = "uk_matches_game_pk", columnNames = "game_pk"))
+@Table(name = "Matches", uniqueConstraints = @UniqueConstraint(name = "uk_matches_game_pk_start", columnNames = {"game_pk", "scheduled_started_time"}))
 @Getter
 
 @NoArgsConstructor
@@ -63,7 +64,7 @@ public class Matches {
     @Column(name = "game_pk", nullable = false)
     private int gamePk;
 
-    //DELAYED를 처음 관측한 시각. 지연 한도(12h/6h) 계산용이며 재시작해도 이어서 계산하도록 저장
+    //DELAYED를 처음 관측한 시각. 지연 한도(24h) 계산용이며 재시작해도 이어서 계산하도록 저장
     @Column(name = "delayed_since", nullable = true)
     private LocalDateTime delayedSince;
 
