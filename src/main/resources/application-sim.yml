@@ -5,6 +5,9 @@ spring:
     url: jdbc:mysql://mysql-sim:3306/simmlbbroadcast
     username: sim
     password: sim
+  #sim DB는 MySQL 초기화 스크립트가 시작할 때마다 스키마와 시드를 만듦 (docker-compose.yml mysql-sim)
+  flyway:
+    enabled: false
   data:
     redis:
       host: redis-sim

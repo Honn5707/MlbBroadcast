@@ -69,7 +69,8 @@ spring:
       connection-init-sql: "SET SESSION innodb_lock_wait_timeout = 3"
   jpa:
     hibernate:
-      ddl-auto: update
+      #스키마는 Flyway(db/migration)로만 변경. 엔티티와 DB가 다르면 시작하지 않음
+      ddl-auto: validate
 
 management:
   endpoints:

@@ -1,6 +1,6 @@
 -- 기준 스키마 (엔티티 매핑 기준, MySQL 8.x / InnoDB)
 -- 베팅 시스템의 정합성 제약(UNIQUE/인덱스)과 bet_settlement는 V2에서 추가
--- 현재 Flyway는 테스트(Testcontainers)에서만 실행됨. 운영 적용 시 기존 DB는 baseline-on-migrate로 V1을 건너뛸 것
+-- Flyway 도입 전에 만들어진 운영 DB는 V2까지 적용된 상태라 V1, V2를 건너뜀 (application-main.yml baseline-version)
 
 create table members (
     id            bigint       not null auto_increment,

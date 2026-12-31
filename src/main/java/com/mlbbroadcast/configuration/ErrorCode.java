@@ -31,6 +31,8 @@ public enum ErrorCode {
     BET_CLOSED(HttpStatus.CONFLICT, "베팅이 마감된 경기입니다"),
     BET_ALREADY_PLACED(HttpStatus.CONFLICT, "이미 베팅한 경기입니다"),
     BET_LOCK_TIMEOUT(HttpStatus.CONFLICT, "요청이 몰려 베팅을 처리하지 못했습니다. 다시 시도해주세요"),
+    MISSION_NOT_FOUND(HttpStatus.NOT_FOUND, "미션을 찾을 수 없습니다"),
+    MISSION_ALREADY_CLAIMED(HttpStatus.CONFLICT, "이미 보상을 받은 미션입니다"),
     LACK_COIN(HttpStatus.BAD_REQUEST, "코인이 부족합니다");
     private final HttpStatus status;
     private final String message;

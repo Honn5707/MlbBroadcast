@@ -360,10 +360,7 @@
 8. ~~STOMP 인증 (JWT 문서 연계)~~ 완료
 
 ### 배포 전 필요 작업
-- 수동 마이그레이션 실행: `src/main/resources/db/manual/`의 SQL (목록과 방법은 README "운영 DB 변경")
-    - match_status 컬럼 VARCHAR 변경 + 이전 값(BEFORE/PLAYED/FINISHED/SUSPENDED) 변환
-    - UNIQUE 추가 전 중복 데이터 확인
-    - 선수 스탯 테이블 재생성 (경기 단위 → 시즌 단위)
+- ~~수동 마이그레이션 실행~~ 불필요: 앱이 시작할 때 Flyway가 적용 (README "DB 스키마 변경")
 - 클라이언트 구독 주소 변경: `/topic/games/{id}/current-plays` → `/topic/matches/{matchId}`
 
 ## 12. 미결 사항
@@ -400,9 +397,10 @@
     - LIVE → CANCELED 허용, 외부 API 타임아웃(연결 3초/응답 10초), FINAL 확정 전 타석 완전성 검사(보류 한도 30분) 추가
     - 수비 위치 응답의 `defense` 래퍼 미반영 결함 수정
 - 2026-12-30: DB 저장 통합 테스트(`MatchDatabaseIntegrationTest`)에서 찾은 문제 반영
-    - `match_play_log.result_description`을 TEXT로 변경 (V3, 수동 SQL `db/manual/2026-12-30_result_description_text.sql`)
-    - `play_event.description`을 TEXT로 변경 (V4, 수동 SQL `db/manual/2026-12-30_play_event_description_text.sql`)
+    - `match_play_log.result_description`을 TEXT로 변경 (V3)
+    - `play_event.description`을 TEXT로 변경 (V4)
     - 타석 저장이 실패해도 폴링 유지, 저장 실패에도 확정 보류 한도 적용, 한도 기준을 "마지막 진전"으로 변경
 - 2026-12-30: 지연 한도를 24시간으로 통일하고 초과 시 취소·환불로 변경 (`MatchSuspendedUnknownEvent` 제거). 시작하지 않는 경기의 한도도 12시간 → 24시간, 초과 시 취소·환불
-- 2026-12-30: 연기된 경기를 새 경기로 등록 (V5, 수동 SQL `db/manual/2026-12-30_matches_game_pk_start_unique.sql`)
+- 2026-12-30: 운영 DB에도 Flyway 적용. `ddl-auto`는 `update` → `validate`, 기존 DB는 V2를 시작점으로 V3부터 적용
+- 2026-12-30: 연기된 경기를 새 경기로 등록 (V5)
     - 실제 앱 확인: 베팅 → 연기 → 환불 → 1분 뒤 새 경기 등록 → 다시 베팅 (가상 API + 임시 프록시로 새 날짜 응답 추가)

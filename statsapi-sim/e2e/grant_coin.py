@@ -57,7 +57,7 @@ def main():
     rows = sql(f"""
         START TRANSACTION;
         SELECT coin_remain FROM members WHERE id = {member_id} FOR UPDATE;
-        INSERT INTO coin_transaction (member_id, point_reason, amount, created_at, bet_id)
+        INSERT INTO coin_transaction (member_id, coin_reason, amount, created_at, bet_id)
         VALUES ({member_id}, 'CHARGE', {args.amount}, UTC_TIMESTAMP(6), NULL);
         UPDATE members SET coin_remain = coin_remain + {args.amount} WHERE id = {member_id};
         SELECT coin_remain FROM members WHERE id = {member_id};

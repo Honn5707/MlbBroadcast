@@ -9,7 +9,7 @@ import com.mlbbroadcast.bet.settlement.BetSettlementService;
 import com.mlbbroadcast.coin.CoinTransaction;
 import com.mlbbroadcast.coin.CoinTransactionRepository;
 import com.mlbbroadcast.coin.CoinTransactionService;
-import com.mlbbroadcast.coin.PointReason;
+import com.mlbbroadcast.coin.CoinReason;
 import com.mlbbroadcast.common.Side;
 import com.mlbbroadcast.match.entities.Matches;
 import com.mlbbroadcast.match.enums.MatchStatus;
@@ -322,8 +322,8 @@ class BetSettlementServiceTest {
             amounts(4_000, 3_000);
             bets(PENDING, BetTestFixtures.bet(100L, MATCH_ID, 7L, 3_000, Side.HOME));
             doThrow(new DataIntegrityViolationException("uk_coin_transaction_bet_reason")).when(coinTransactionService).rewardBet(alice, 100L, 3_900);
-            when(coinTransactionRepository.findByBetIdAndPointReason(100L, PointReason.BET_REWARD)).thenReturn(Optional.of(
-                    CoinTransaction.builder().betId(100L).memberId(7L).pointReason(PointReason.BET_REWARD).amount(3_900).build()));
+            when(coinTransactionRepository.findByBetIdAndCoinReason(100L, CoinReason.BET_REWARD)).thenReturn(Optional.of(
+                    CoinTransaction.builder().betId(100L).memberId(7L).coinReason(CoinReason.BET_REWARD).amount(3_900).build()));
 
             BetSettlementService.SettlementResult result = service.settleMatch(MATCH_ID, false);
 
@@ -339,8 +339,8 @@ class BetSettlementServiceTest {
             amounts(4_000, 3_000);
             bets(PENDING, BetTestFixtures.bet(100L, MATCH_ID, 7L, 3_000, Side.HOME));
             doThrow(new DataIntegrityViolationException("uk")).when(coinTransactionService).rewardBet(alice, 100L, 3_900);
-            when(coinTransactionRepository.findByBetIdAndPointReason(100L, PointReason.BET_REWARD)).thenReturn(Optional.of(
-                    CoinTransaction.builder().betId(100L).memberId(7L).pointReason(PointReason.BET_REWARD).amount(1).build()));
+            when(coinTransactionRepository.findByBetIdAndCoinReason(100L, CoinReason.BET_REWARD)).thenReturn(Optional.of(
+                    CoinTransaction.builder().betId(100L).memberId(7L).coinReason(CoinReason.BET_REWARD).amount(1).build()));
 
             BetSettlementService.SettlementResult result = service.settleMatch(MATCH_ID, false);
 

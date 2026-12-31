@@ -8,8 +8,8 @@
     "SIM_FAULT_DURATION_SEC": "0",
     "statusCheckSec": 60
   },
-  "startedAt": "2026-12-30T06:59:20.422574+00:00",
-  "liveLagSec": 2.4,
+  "startedAt": "2026-12-31T10:59:11.468421+00:00",
+  "liveLagSec": 2.3,
   "savedAtBats": "63",
   "invariants": {
     "1. 잔액 = 거래 합계": [],
@@ -27,7 +27,7 @@
       "item": "베팅",
       "name": "시작 전 베팅 시간 확보",
       "pass": true,
-      "detail": "87초",
+      "detail": "95초",
       "causeIfFail": null
     },
     {
@@ -121,7 +121,7 @@
       "item": "보류",
       "name": "한도 초과 후 확정",
       "pass": true,
-      "detail": "경기 종료 126초 후",
+      "detail": "경기 종료 125초 후",
       "causeIfFail": null
     },
     {

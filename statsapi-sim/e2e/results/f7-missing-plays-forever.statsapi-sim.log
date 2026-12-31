@@ -8,47 +8,47 @@
 
  :: Spring Boot ::                (v4.1.1)
 
-2026-12-30T06:59:23.379Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
-2026-12-30T06:59:23.381Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
-2026-12-30T06:59:24.384Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
-2026-12-30T06:59:24.397Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-30T06:59:24.398Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
-2026-12-30T06:59:24.416Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 977 ms
-2026-12-30T06:59:24.511Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=FAULT, cancelAfter=PT0S, faultType=MISSING_PLAYS, windows=[Window[target=PLAY_BY_PLAY, start=PT4M15S, duration=PT0S]]]
-2026-12-30T06:59:24.524Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-30T07:01:25Z, 종료 예정=2026-12-30T07:05:53Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
-2026-12-30T06:59:25.124Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
-2026-12-30T06:59:25.197Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
-2026-12-30T06:59:25.209Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 2.373 seconds (process running for 3.263)
-2026-12-30T06:59:27.158Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-30T06:59:27.159Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-30T06:59:27.162Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
-2026-12-30T07:05:47.696Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-6] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 262초
-2026-12-30T07:05:47.763Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 262초
-2026-12-30T07:05:57.780Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 272초
-2026-12-30T07:05:57.813Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 272초
-2026-12-30T07:06:07.850Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 282초
-2026-12-30T07:06:17.890Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 292초
-2026-12-30T07:06:27.931Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 302초
-2026-12-30T07:06:37.966Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 312초
-2026-12-30T07:06:48.001Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 323초
-2026-12-30T07:06:58.029Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 333초
-2026-12-30T07:06:58.115Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 333초
-2026-12-30T07:06:58.123Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 333초
-2026-12-30T07:07:08.157Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 343초
-2026-12-30T07:07:08.192Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 343초
-2026-12-30T07:07:08.204Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 343초
-2026-12-30T07:07:18.226Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 353초
-2026-12-30T07:07:18.261Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 353초
-2026-12-30T07:07:18.272Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 353초
-2026-12-30T07:07:28.292Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 363초
-2026-12-30T07:07:28.344Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 363초
-2026-12-30T07:07:28.358Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 363초
-2026-12-30T07:07:38.384Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 373초
-2026-12-30T07:07:38.429Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 373초
-2026-12-30T07:07:38.441Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 373초
-2026-12-30T07:07:48.461Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 383초
-2026-12-30T07:07:48.507Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 383초
-2026-12-30T07:07:48.516Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 383초
-2026-12-30T07:07:58.533Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 393초
-2026-12-30T07:07:58.567Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 393초
-2026-12-30T07:07:58.577Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 393초
+2026-12-31T10:59:14.554Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-31T10:59:14.580Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-31T10:59:16.089Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
+2026-12-31T10:59:16.109Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-31T10:59:16.109Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-31T10:59:16.148Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1444 ms
+2026-12-31T10:59:16.277Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=FAULT, cancelAfter=PT0S, faultType=MISSING_PLAYS, windows=[Window[target=PLAY_BY_PLAY, start=PT4M15S, duration=PT0S]]]
+2026-12-31T10:59:16.287Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-31T11:01:17Z, 종료 예정=2026-12-31T11:05:45Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
+2026-12-31T10:59:17.614Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-31T10:59:17.719Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
+2026-12-31T10:59:17.733Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 913.477 seconds (process running for 5.406)
+2026-12-31T10:59:22.553Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-31T10:59:22.555Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-31T10:59:22.558Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-31T11:05:39.358Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 262초
+2026-12-31T11:05:39.439Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 262초
+2026-12-31T11:05:49.462Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 272초
+2026-12-31T11:05:49.493Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 272초
+2026-12-31T11:05:59.512Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 282초
+2026-12-31T11:06:09.540Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 292초
+2026-12-31T11:06:19.574Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 302초
+2026-12-31T11:06:29.604Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 312초
+2026-12-31T11:06:39.642Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 322초
+2026-12-31T11:06:49.711Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 332초
+2026-12-31T11:06:49.771Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 332초
+2026-12-31T11:06:49.782Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-6] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 332초
+2026-12-31T11:06:59.835Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 342초
+2026-12-31T11:06:59.868Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 342초
+2026-12-31T11:06:59.884Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 342초
+2026-12-31T11:07:09.897Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 352초
+2026-12-31T11:07:09.951Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 352초
+2026-12-31T11:07:09.960Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 352초
+2026-12-31T11:07:19.982Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 362초
+2026-12-31T11:07:20.027Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 363초
+2026-12-31T11:07:20.043Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 363초
+2026-12-31T11:07:30.081Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 373초
+2026-12-31T11:07:30.135Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 373초
+2026-12-31T11:07:30.145Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 373초
+2026-12-31T11:07:40.160Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 383초
+2026-12-31T11:07:40.204Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 383초
+2026-12-31T11:07:40.213Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 383초
+2026-12-31T11:07:50.245Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-8] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 393초
+2026-12-31T11:07:50.324Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 393초
+2026-12-31T11:07:50.344Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=MISSING_PLAYS, target=PLAY_BY_PLAY, 경기 시작 후 393초

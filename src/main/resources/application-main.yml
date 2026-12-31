@@ -5,6 +5,11 @@ spring:
     url: jdbc:mysql://mysql:3306/mlbbroadcast
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  flyway:
+    #Flyway 도입 전에 만들어진 DB는 V2까지 적용된 상태(2026-12-30 확인) -> V2를 시작점으로 기록하고 V3부터 적용
+    #빈 DB에는 영향 없음 (V1부터 모두 적용)
+    baseline-on-migrate: true
+    baseline-version: 2
   data:
     redis:
       host: redis

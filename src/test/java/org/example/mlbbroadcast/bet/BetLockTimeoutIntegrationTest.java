@@ -5,7 +5,7 @@ import com.mlbbroadcast.bet.LockFailures;
 import com.mlbbroadcast.bet.dto.BetResponse;
 import com.mlbbroadcast.bet.dto.PlaceBetRequest;
 import com.mlbbroadcast.bet.settlement.BetSettlementService;
-import com.mlbbroadcast.coin.PointReason;
+import com.mlbbroadcast.coin.CoinReason;
 import com.mlbbroadcast.common.Side;
 import com.mlbbroadcast.configuration.BusinessException;
 import com.mlbbroadcast.configuration.ErrorCode;
@@ -94,7 +94,7 @@ class BetLockTimeoutIntegrationTest extends AbstractBetDatabaseTest {
             assertThat(thrown).isInstanceOf(BusinessException.class).extracting("errorCode").isEqualTo(ErrorCode.BET_LOCK_TIMEOUT);
             assertThat(elapsed).as("대기 시간(ms)").isBetween(LOCK_WAIT_MILLIS - LOWER_SLACK, LOCK_WAIT_MILLIS + UPPER_SLACK);
             assertThat(betRepository.findAll()).isEmpty();
-            assertThat(transactions(memberId, PointReason.BET_PLACED)).isEmpty();
+            assertThat(transactions(memberId, CoinReason.BET_PLACED)).isEmpty();
             assertThat(coinOf(memberId)).isEqualTo(5_000);
 
             //타임아웃 후 같은 요청을 다시 보내면 정상 처리 (중복으로 막히지 않음)
@@ -187,7 +187,7 @@ class BetLockTimeoutIntegrationTest extends AbstractBetDatabaseTest {
             assertThat(elapsed).as("최소 한 번은 락 대기 초과").isGreaterThanOrEqualTo(LOCK_WAIT_MILLIS - LOWER_SLACK);
             assertThat(result.failedBetIds()).isEmpty();
             assertThat(statusOf(betId)).isEqualTo(BetStatus.WON);
-            assertThat(transactions(memberId, PointReason.BET_REWARD)).hasSize(1);
+            assertThat(transactions(memberId, CoinReason.BET_REWARD)).hasSize(1);
             assertLedgerConsistent();
         }
 

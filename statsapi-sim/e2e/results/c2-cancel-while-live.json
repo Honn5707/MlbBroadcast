@@ -5,7 +5,7 @@
     "SIM_CANCEL_AFTER_SEC": "120",
     "statusCheckSec": 300
   },
-  "startedAt": "2026-12-21T09:13:46.749685+00:00",
+  "startedAt": "2026-12-31T10:18:14.970570+00:00",
   "invariants": {
     "1. 잔액 = 거래 합계": [],
     "2. 종료 경기에 PENDING/ERROR 없음": [],
@@ -14,6 +14,7 @@
     "5. CANCELED/NONE이면 BET_REFUND 1건(베팅액)": [],
     "6. LOST면 지급/환불 없음": [],
     "7. 미종료 경기에 지급/환불/정산 없음": [],
+    "9. 종료 경기의 타석 번호가 0부터 연속": [],
     "8. ended_time은 종료 경기에만": []
   },
   "checks": [
@@ -21,7 +22,7 @@
       "item": "베팅",
       "name": "시작 전 베팅 시간 확보",
       "pass": true,
-      "detail": "99초",
+      "detail": "86초",
       "causeIfFail": null
     },
     {
@@ -98,7 +99,7 @@
       "item": "경기",
       "name": "CANCELED 전이, ended_time = 감지 시각(취소 후 0~340초)",
       "pass": true,
-      "detail": "취소 302.317062초 후, ended_time=2026-12-21 09:22:51.317062",
+      "detail": "취소 303.2073초 후, ended_time=2026-12-31 10:27:27.207300",
       "causeIfFail": null
     },
     {
@@ -116,7 +117,7 @@
       "item": "경기",
       "name": "취소 전 LIVE 여부",
       "pass": true,
-      "detail": "real_started_time=2026-12-21 09:15:49.133695",
+      "detail": "real_started_time=2026-12-31 10:20:24.167621",
       "causeIfFail": null
     },
     {
@@ -216,6 +217,13 @@
     {
       "item": "불변식",
       "name": "7. 미종료 경기에 지급/환불/정산 없음",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "9. 종료 경기의 타석 번호가 0부터 연속",
       "pass": true,
       "detail": "0행 ",
       "causeIfFail": null

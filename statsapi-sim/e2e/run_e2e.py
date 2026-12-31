@@ -388,7 +388,7 @@ def main():
     for member, e in exp['bets'].items():
         got = bets.get(member, (None,))[0]
         checks.check(3, f'Bet 상태 sim-{member}', got == e['status'], f'기대={e["status"]}, 실제={got}', '앱')
-    tx = sql(f'SELECT t.member_id, t.point_reason, t.amount, t.bet_id FROM coin_transaction t WHERE t.bet_id IS NOT NULL')
+    tx = sql(f'SELECT t.member_id, t.coin_reason, t.amount, t.bet_id FROM coin_transaction t WHERE t.bet_id IS NOT NULL')
     for member, e in exp['bets'].items():
         bet_id = bets[member][1]
         mine = [r for r in tx if int(r[3]) == bet_id]
@@ -414,9 +414,9 @@ def main():
     checks.check(4, '불변식: 회원 잔액 = coin_transaction 합계', not inv, f'위반={inv}', '앱')
     inv = sql("SELECT COUNT(*) FROM bet b JOIN matches m ON b.match_id=m.id WHERE m.match_status IN ('FINAL','CANCELED') AND b.status='PENDING'")
     checks.check(4, '불변식: 종료 경기에 PENDING 0건', inv[0][0] == '0', f'PENDING={inv[0][0]}', '앱')
-    inv = sql("SELECT b.id, (SELECT COUNT(*) FROM coin_transaction t WHERE t.bet_id=b.id AND t.point_reason='BET_PLACED') c FROM bet b HAVING c <> 1")
+    inv = sql("SELECT b.id, (SELECT COUNT(*) FROM coin_transaction t WHERE t.bet_id=b.id AND t.coin_reason='BET_PLACED') c FROM bet b HAVING c <> 1")
     checks.check(4, '불변식: Bet마다 BET_PLACED 1건', not inv, f'위반={inv}', '앱')
-    inv = sql("SELECT b.id, (SELECT COUNT(*) FROM coin_transaction t WHERE t.bet_id=b.id AND t.point_reason='BET_REWARD') c FROM bet b WHERE b.status='WON' HAVING c <> 1")
+    inv = sql("SELECT b.id, (SELECT COUNT(*) FROM coin_transaction t WHERE t.bet_id=b.id AND t.coin_reason='BET_REWARD') c FROM bet b WHERE b.status='WON' HAVING c <> 1")
     checks.check(4, '불변식: WON이면 BET_REWARD 1건', not inv, f'위반={inv}', '앱')
 
     # 웹소켓 전송 (타석 건너뜀 분석)
@@ -428,7 +428,7 @@ def main():
     report['outcome'] = {   # 재현성 비교 대상 (시각/자동 생성 ID 제외)
         'score': [db_home, db_away], 'winSide': db_win, 'atBats': n_log, 'pitches': n_events,
         'odds4': exp['odds4'], 'payouts': {str(m): exp['bets'][m]['reward'] + exp['bets'][m]['refund'] for m in exp['bets']},
-        'dbPayouts': {str(int(r[0])): int(r[1]) for r in sql("SELECT member_id, SUM(amount) FROM coin_transaction WHERE point_reason IN ('BET_REWARD','BET_REFUND') GROUP BY member_id")},
+        'dbPayouts': {str(int(r[0])): int(r[1]) for r in sql("SELECT member_id, SUM(amount) FROM coin_transaction WHERE coin_reason IN ('BET_REWARD','BET_REFUND') GROUP BY member_id")},
         'balances': {str(k): v for k, v in sorted(balances.items())},
     }
     report['checks'] = checks.items

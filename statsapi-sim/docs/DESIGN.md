@@ -201,7 +201,7 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
 ### 7. 마스터 데이터
 
 - `TeamMaster`(30건)와 `PlayerMaster`(1160건)는 **메인 DB에서 복사**해 sim DB에 넣는다.
-- Flyway 방식은 쓰지 않는다. 메인 `build.gradle`에서 Flyway가 테스트 전용이라, 메인 빌드를 수정해야 하기 때문이다.
+- sim에서는 Flyway를 끈다(`application-sim.yml`). DB를 시작할 때마다 새로 만들고, 스키마 다음에 시드까지 넣어야 하기 때문이다. main은 앱이 시작할 때 Flyway가 같은 파일을 적용한다.
 - 대신 **MySQL 초기화 스크립트(`/docker-entrypoint-initdb.d`)**로 넣는다. 파일명 순서대로 실행된다.
 
 | 순서 | 파일 | 내용 |
@@ -211,10 +211,11 @@ MLB 시즌이 끝나면 실제 API에서 경기 데이터를 받을 수 없어, 
 | 02 | `db/migration/V3__result_description_text.sql` | 타석 설명 컬럼을 TEXT로 변경 |
 | 02 | `db/migration/V4__play_event_description_text.sql` | 이벤트 설명 컬럼을 TEXT로 변경 |
 | 02 | `db/migration/V5__matches_game_pk_start_unique.sql` | 경기 UNIQUE를 (game_pk, 시작 시각)으로 변경 |
+| 02 | `db/migration/V6__mission_system.sql` | 미션 테이블과 초기 미션, `coin_reason`으로 이름 변경 |
 | 03 | `statsapi-sim/seed/03_master_seed.sql` | 마스터 데이터 |
 
 - 시드를 다시 만들려면 `./statsapi-sim/seed/export-master-seed.sh`를 실행한다. main 프로필의 mysql이 떠 있어야 한다.
-- `db/migration`에 V6 이상이 추가되면 compose에도 같은 순서로 마운트를 추가해야 한다.
+- `db/migration`에 V7 이상이 추가되면 compose에도 같은 순서로 마운트를 추가해야 한다.
 - 앱이 기동할 때 팀/선수 동기화는 3-2 중계를 거쳐 실제 데이터로 갱신된다.
 
 ### 8. 검증 기준

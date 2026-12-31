@@ -9,7 +9,7 @@
 ## 정책
 - 토큰 TTL: jwtProperties.expireMs (값: 1h- application.yml)
 - 클레임: sub(memberId) 만 사용. role/개인정보 없음
-- 보호 경로(로그인 필요): `/api/bets`, `/api/bets/**`, `/api/me` (`SecurityConfig.PROTECTED_PATHS`)
+- 보호 경로(로그인 필요): `/api/bets`, `/api/bets/**`, `/api/missions`, `/api/missions/**`, `/api/me` (`SecurityConfig.PROTECTED_PATHS`)
     - `/api/me`는 필터 검증용 임시 경로
 - 비로그인 허용 경로: 그 외 모든 경로
 - 토큰 없음: 필터는 통과시키고 접근 제어는 SecurityConfig가 판단
@@ -25,7 +25,7 @@
 - 응답은 BusinessException/기존 에러 바디 형식과 동일
 
 ## 결정 사항 (ADR)
-- 보호 경로만 지정하고 나머지를 열어두는 이유: 일정 조회 등은 비로그인도 사용하고, 보호가 필요한 기능(베팅)이 생길 때 추가한다 (2026-11-20 `/api/bets` 추가)
+- 보호 경로만 지정하고 나머지를 열어두는 이유: 일정 조회 등은 비로그인도 사용하고, 보호가 필요한 기능(베팅)이 생길 때 추가한다 (2026-11-20 `/api/bets`, 2026-12-31 `/api/missions` 추가)
  - 무효 토큰을 필터에서 거절하지 않는 이유: 만료 토큰 때문에 공개 API까지 막히는 것을 방지하고, 접근 제어 판단을 SecurityConfig 한 곳에 모으기 위해.
 - 웹소켓은 핸드셰이크 개방, 인증은 STOMP CONNECT에서 처리
 - jwt sub 에는 memberId만 명시. 추후 인증/인가가 필요한 로직은 해당 sub사용

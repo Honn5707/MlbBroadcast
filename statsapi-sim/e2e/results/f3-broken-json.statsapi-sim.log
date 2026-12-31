@@ -8,32 +8,32 @@
 
  :: Spring Boot ::                (v4.1.1)
 
-2026-12-21T09:42:52.685Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
-2026-12-21T09:42:52.690Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
-2026-12-21T09:42:53.708Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
-2026-12-21T09:42:53.716Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-21T09:42:53.717Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
-2026-12-21T09:42:53.727Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 984 ms
-2026-12-21T09:42:53.872Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=FAULT, cancelAfter=PT0S, faultType=BROKEN_JSON, windows=[Window[target=PLAY_BY_PLAY, start=PT2M, duration=PT1M], Window[target=LIVE, start=PT4M28S, duration=PT2M30S]]]
-2026-12-21T09:42:53.883Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-21T09:44:54Z, 종료 예정=2026-12-21T09:49:22Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
-2026-12-21T09:42:54.297Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
-2026-12-21T09:42:54.349Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
-2026-12-21T09:42:54.354Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 2.063 seconds (process running for 2.647)
-2026-12-21T09:42:56.826Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-21T09:42:56.826Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-21T09:42:56.829Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
-2026-12-21T09:46:55.427Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-6] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 121초
-2026-12-21T09:47:05.472Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 131초
-2026-12-21T09:47:15.504Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 141초
-2026-12-21T09:47:25.542Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 151초
-2026-12-21T09:47:35.568Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 161초
-2026-12-21T09:47:45.599Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 171초
-2026-12-21T09:50:26.379Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 332초
-2026-12-21T09:50:36.435Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 342초
-2026-12-21T09:50:46.473Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 352초
-2026-12-21T09:50:56.532Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 362초
-2026-12-21T09:51:06.582Z  INFO 1 --- [statsapi-sim] [io-9000-exec-10] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 372초
-2026-12-21T09:51:16.624Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 382초
-2026-12-21T09:51:26.671Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-5] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 392초
-2026-12-21T09:51:36.725Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 402초
-2026-12-21T09:51:46.758Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 412초
+2026-12-31T11:19:55.567Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Starting StatsApiSimApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by app in /app)
+2026-12-31T11:19:55.569Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-31T11:19:56.108Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)
+2026-12-31T11:19:56.115Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-31T11:19:56.115Z  INFO 1 --- [statsapi-sim] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-31T11:19:56.124Z  INFO 1 --- [statsapi-sim] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 531 ms
+2026-12-31T11:19:56.176Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 시나리오: ScenarioPlan[scenario=FAULT, cancelAfter=PT0S, faultType=BROKEN_JSON, windows=[Window[target=PLAY_BY_PLAY, start=PT2M, duration=PT1M], Window[target=LIVE, start=PT4M28S, duration=PT2M30S]]]
+2026-12-31T11:19:56.180Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.web.SimConfiguration     : 가상 경기 생성: gamePk=990001, 시작=2026-12-31T11:21:57Z, 종료 예정=2026-12-31T11:26:25Z, SIM_SEED=42, 사용 시드=42, SIM_FORCE_RESULT=RANDOM, 결과=VISIT, 점수(홈:원정)=0:3, 타석=67
+2026-12-31T11:19:56.516Z  INFO 1 --- [statsapi-sim] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-31T11:19:56.556Z  INFO 1 --- [statsapi-sim] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/statsapi-sim'
+2026-12-31T11:19:56.560Z  INFO 1 --- [statsapi-sim] [           main] com.statsapisim.StatsApiSimApplication   : Started StatsApiSimApplication in 1.22 seconds (process running for 1.559)
+2026-12-31T11:20:00.075Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.a.c.c.C.[.[localhost].[/statsapi-sim]  : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-31T11:20:00.075Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-31T11:20:00.077Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-31T11:23:58.095Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-2] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 121초
+2026-12-31T11:24:08.145Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 131초
+2026-12-31T11:24:18.170Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 141초
+2026-12-31T11:24:28.219Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 151초
+2026-12-31T11:24:38.254Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 161초
+2026-12-31T11:24:48.293Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-1] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=PLAY_BY_PLAY, 경기 시작 후 171초
+2026-12-31T11:27:29.218Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-7] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 332초
+2026-12-31T11:27:39.260Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-4] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 342초
+2026-12-31T11:27:49.341Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 352초
+2026-12-31T11:27:59.395Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 362초
+2026-12-31T11:28:09.509Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 372초
+2026-12-31T11:28:19.586Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 382초
+2026-12-31T11:28:29.641Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 392초
+2026-12-31T11:28:39.708Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-3] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 402초
+2026-12-31T11:28:49.764Z  INFO 1 --- [statsapi-sim] [nio-9000-exec-9] com.statsapisim.web.FaultFilter          : 오류 주입: type=BROKEN_JSON, target=LIVE, 경기 시작 후 412초

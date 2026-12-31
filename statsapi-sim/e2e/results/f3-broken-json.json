@@ -8,8 +8,8 @@
     "SIM_FAULT_DURATION_SEC": "60,150",
     "statusCheckSec": 60
   },
-  "startedAt": "2026-12-21T09:42:51.181032+00:00",
-  "liveLagSec": 2.5,
+  "startedAt": "2026-12-31T11:19:54.582638+00:00",
+  "liveLagSec": 2.3,
   "invariants": {
     "1. 잔액 = 거래 합계": [],
     "2. 종료 경기에 PENDING/ERROR 없음": [],
@@ -18,6 +18,7 @@
     "5. CANCELED/NONE이면 BET_REFUND 1건(베팅액)": [],
     "6. LOST면 지급/환불 없음": [],
     "7. 미종료 경기에 지급/환불/정산 없음": [],
+    "9. 종료 경기의 타석 번호가 0부터 연속": [],
     "8. ended_time은 종료 경기에만": []
   },
   "checks": [
@@ -25,7 +26,7 @@
       "item": "베팅",
       "name": "시작 전 베팅 시간 확보",
       "pass": true,
-      "detail": "97초",
+      "detail": "96초",
       "causeIfFail": null
     },
     {
@@ -133,7 +134,7 @@
       "item": "복구",
       "name": "복구 이후 FINAL (0~120초)",
       "pass": true,
-      "detail": "복구 +4.8초",
+      "detail": "복구 +4.9초",
       "causeIfFail": null
     },
     {
@@ -220,6 +221,13 @@
     {
       "item": "불변식",
       "name": "7. 미종료 경기에 지급/환불/정산 없음",
+      "pass": true,
+      "detail": "0행 ",
+      "causeIfFail": null
+    },
+    {
+      "item": "불변식",
+      "name": "9. 종료 경기의 타석 번호가 0부터 연속",
       "pass": true,
       "detail": "0행 ",
       "causeIfFail": null

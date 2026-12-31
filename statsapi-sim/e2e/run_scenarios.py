@@ -63,11 +63,11 @@ EXPECTED = {
 INVARIANTS = {
     '1. 잔액 = 거래 합계': "SELECT m.id, m.coin_remain, COALESCE(SUM(t.amount),0) s FROM members m LEFT JOIN coin_transaction t ON t.member_id=m.id GROUP BY m.id, m.coin_remain HAVING m.coin_remain <> s",
     '2. 종료 경기에 PENDING/ERROR 없음': "SELECT b.id, b.status FROM bet b JOIN matches m ON m.id=b.match_id WHERE m.match_status IN ('FINAL','CANCELED') AND b.status IN ('PENDING','ERROR')",
-    '3. BET_PLACED 1건(-베팅액)': "SELECT b.id, COUNT(t.id) c, COALESCE(SUM(t.amount),0) s FROM bet b LEFT JOIN coin_transaction t ON t.bet_id=b.id AND t.point_reason='BET_PLACED' GROUP BY b.id, b.amount HAVING c <> 1 OR s <> -b.amount",
-    '4. WON이면 BET_REWARD 1건': "SELECT b.id, COUNT(t.id) c FROM bet b LEFT JOIN coin_transaction t ON t.bet_id=b.id AND t.point_reason='BET_REWARD' WHERE b.status='WON' GROUP BY b.id HAVING c <> 1",
-    '5. CANCELED/NONE이면 BET_REFUND 1건(베팅액)': "SELECT b.id, COUNT(t.id) c, COALESCE(SUM(t.amount),0) s FROM bet b LEFT JOIN coin_transaction t ON t.bet_id=b.id AND t.point_reason='BET_REFUND' WHERE b.status IN ('CANCELED','NONE') GROUP BY b.id, b.amount HAVING c <> 1 OR s <> b.amount",
-    '6. LOST면 지급/환불 없음': "SELECT b.id, t.point_reason FROM bet b JOIN coin_transaction t ON t.bet_id=b.id WHERE b.status='LOST' AND t.point_reason IN ('BET_REWARD','BET_REFUND')",
-    '7. 미종료 경기에 지급/환불/정산 없음': "SELECT m.id, 'tx' k FROM matches m JOIN bet b ON b.match_id=m.id JOIN coin_transaction t ON t.bet_id=b.id WHERE m.match_status NOT IN ('FINAL','CANCELED') AND t.point_reason IN ('BET_REWARD','BET_REFUND') UNION ALL SELECT m.id, 'settlement' FROM matches m JOIN bet_settlement s ON s.match_id=m.id WHERE m.match_status NOT IN ('FINAL','CANCELED')",
+    '3. BET_PLACED 1건(-베팅액)': "SELECT b.id, COUNT(t.id) c, COALESCE(SUM(t.amount),0) s FROM bet b LEFT JOIN coin_transaction t ON t.bet_id=b.id AND t.coin_reason='BET_PLACED' GROUP BY b.id, b.amount HAVING c <> 1 OR s <> -b.amount",
+    '4. WON이면 BET_REWARD 1건': "SELECT b.id, COUNT(t.id) c FROM bet b LEFT JOIN coin_transaction t ON t.bet_id=b.id AND t.coin_reason='BET_REWARD' WHERE b.status='WON' GROUP BY b.id HAVING c <> 1",
+    '5. CANCELED/NONE이면 BET_REFUND 1건(베팅액)': "SELECT b.id, COUNT(t.id) c, COALESCE(SUM(t.amount),0) s FROM bet b LEFT JOIN coin_transaction t ON t.bet_id=b.id AND t.coin_reason='BET_REFUND' WHERE b.status IN ('CANCELED','NONE') GROUP BY b.id, b.amount HAVING c <> 1 OR s <> b.amount",
+    '6. LOST면 지급/환불 없음': "SELECT b.id, t.coin_reason FROM bet b JOIN coin_transaction t ON t.bet_id=b.id WHERE b.status='LOST' AND t.coin_reason IN ('BET_REWARD','BET_REFUND')",
+    '7. 미종료 경기에 지급/환불/정산 없음': "SELECT m.id, 'tx' k FROM matches m JOIN bet b ON b.match_id=m.id JOIN coin_transaction t ON t.bet_id=b.id WHERE m.match_status NOT IN ('FINAL','CANCELED') AND t.coin_reason IN ('BET_REWARD','BET_REFUND') UNION ALL SELECT m.id, 'settlement' FROM matches m JOIN bet_settlement s ON s.match_id=m.id WHERE m.match_status NOT IN ('FINAL','CANCELED')",
     '9. 종료 경기의 타석 번호가 0부터 연속': "SELECT m.id, COUNT(l.id) c, MIN(l.at_bat_index) f, MAX(l.at_bat_index) t FROM matches m JOIN match_play_log l ON l.match_id=m.id WHERE m.match_status='FINAL' GROUP BY m.id HAVING f <> 0 OR c <> t + 1",
     '8. ended_time은 종료 경기에만': "SELECT id, match_status, ended_time FROM matches WHERE (match_status IN ('FINAL','CANCELED')) <> (ended_time IS NOT NULL)",
 }
@@ -79,7 +79,7 @@ def utcnow():
 
 def money_state(match_id):
     bets = e2e.sql(f'SELECT member_id, status, retry_count, settled_at IS NOT NULL FROM bet WHERE match_id={match_id}')
-    tx = e2e.sql("SELECT member_id, point_reason, amount FROM coin_transaction WHERE point_reason IN ('BET_REWARD','BET_REFUND') ORDER BY id")
+    tx = e2e.sql("SELECT member_id, coin_reason, amount FROM coin_transaction WHERE coin_reason IN ('BET_REWARD','BET_REFUND') ORDER BY id")
     return {
         'balance': {int(r[0]): int(r[1]) for r in e2e.sql('SELECT id, coin_remain FROM members')},
         'status': {int(r[0]): r[1] for r in bets},

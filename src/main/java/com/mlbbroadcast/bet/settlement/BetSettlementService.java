@@ -9,7 +9,7 @@ import com.mlbbroadcast.bet.LockFailures;
 import com.mlbbroadcast.coin.CoinTransaction;
 import com.mlbbroadcast.coin.CoinTransactionRepository;
 import com.mlbbroadcast.coin.CoinTransactionService;
-import com.mlbbroadcast.coin.PointReason;
+import com.mlbbroadcast.coin.CoinReason;
 import com.mlbbroadcast.common.Side;
 import com.mlbbroadcast.configuration.BusinessException;
 import com.mlbbroadcast.configuration.ErrorCode;
@@ -37,7 +37,7 @@ import java.util.Set;
 
 //경기 정산 (docs/design/Bet/BetSystemDesign.md 5장)
 //- Bet 하나 = 트랜잭션 하나. 경기 전체 원자성은 보장하지 않고, Bet 단위 멱등성 + 보정 스캔으로 정합성 수렴
-//- BetStatus는 조건부 UPDATE로만 변경 (영향 행 1일 때만 코인 처리 -> 이중 지급 방지), (bet_id, point_reason) UNIQUE가 마지막 방어선
+//- BetStatus는 조건부 UPDATE로만 변경 (영향 행 1일 때만 코인 처리 -> 이중 지급 방지), (bet_id, coin_reason) UNIQUE가 마지막 방어선
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -177,13 +177,13 @@ public class BetSettlementService {
         else if(coin > 0) coinTransactionService.refundBet(member, bet.getId(), coin);
     }
 
-    //(bet_id, point_reason) UNIQUE 위반: 같은 기록이 이미 존재. 기존 기록의 금액과 비교해
+    //(bet_id, coin_reason) UNIQUE 위반: 같은 기록이 이미 존재. 기존 기록의 금액과 비교해
     //같으면 코인은 이미 처리된 것으로 보고 상태만 맞춤(코인 변경 없이), 다르면 불일치로 실패 처리
     private boolean resolveDuplicateRecord(Bet bet, Plan plan, Set<BetStatus> target, DataIntegrityViolationException e){
         BetStatus result = plan.resultOf(bet);
-        PointReason reason = result == BetStatus.WON ? PointReason.BET_REWARD : PointReason.BET_REFUND;
+        CoinReason reason = result == BetStatus.WON ? CoinReason.BET_REWARD : CoinReason.BET_REFUND;
         int expected = plan.coinOf(bet, result);
-        Optional<CoinTransaction> existing = coinTransactionRepository.findByBetIdAndPointReason(bet.getId(), reason);
+        Optional<CoinTransaction> existing = coinTransactionRepository.findByBetIdAndCoinReason(bet.getId(), reason);
         if(existing.isPresent() && existing.get().getAmount() == expected){
             log.warn("이미 코인 기록이 있는 Bet: 상태만 정정합니다. betId={}, reason={}", bet.getId(), reason);
             transactionTemplate.executeWithoutResult(status -> betRepository.settle(bet.getId(), result, target, now()));

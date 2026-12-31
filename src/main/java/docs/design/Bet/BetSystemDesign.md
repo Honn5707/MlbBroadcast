@@ -42,18 +42,18 @@
 
 ### 2.2 CoinTransaction
 
-코인의 이동 기록을 담당한다. 사유는 `PointReason`으로 구분한다.
+코인의 이동 기록을 담당한다. 사유는 `CoinReason`으로 구분한다.
 
 ```java
-public enum PointReason { SIGNUP_BONUS, CHARGE, BET_PLACED, BET_REWARD, BET_REFUND }
+public enum CoinReason { CHARGE, BET_PLACED, BET_REWARD, BET_REFUND, MISSION_REWARD }
 ```
 
-- `betId + pointReason`에 복합 UNIQUE 제약을 둔다. (betId가 NULL인 가입 보너스·충전 기록은 제약 대상이 아니다)
+- `betId + coinReason`에 복합 UNIQUE 제약을 둔다. (betId가 NULL인 충전·미션 기록은 제약 대상이 아니다. 미션 지급의 중복은 `mission_log_id` UNIQUE로 막는다)
 - **(변경)** amount는 부호를 포함한다. 차감(BET_PLACED)은 음수, 지급(BET_REWARD)·환불(BET_REFUND)은 양수.
 - 데이터 삽입은 CoinTransactionService의 별도 서비스 메서드를 통해서만 수행한다.
     - **(변경)** "별도 메서드"는 별도 트랜잭션이 아니다. 잔액 변경·기록·Bet 상태 변경이 함께 커밋/롤백되어야 하므로 호출자 트랜잭션에 참여한다(`Propagation.MANDATORY`, 트랜잭션 밖에서 호출하면 예외).
     - 잔액 변경과 기록은 항상 이 서비스에서 함께 수행한다(기록 없는 잔액 변경 금지).
-- UNIQUE 제약 위반 예외가 발생하면, CoinTransaction의 `(betId, pointReason)` 복합키로 기존 데이터를 조회하여 삽입하려던 데이터의 coin과 비교한다.
+- UNIQUE 제약 위반 예외가 발생하면, CoinTransaction의 `(betId, coinReason)` 복합키로 기존 데이터를 조회하여 삽입하려던 데이터의 coin과 비교한다.
     - **(변경)** 같으면: 코인은 이미 처리된 것으로 보고, 코인 변경 없이 Bet 상태만 정정한다(별도 트랜잭션).
     - **(변경)** 다르면: 불일치로 ERROR 로그를 남기고 해당 Bet을 실패로 집계한다. (ERROR 상태는 락 실패 전용이므로 표시하지 않음, 보정 4회 실패 시 FAILED)
 
@@ -194,7 +194,7 @@ sequenceDiagram
 
 - 코인 정산은 Bet 하나의 정산을 하나의 트랜잭션으로 묶는다(Bet 단위). 같은 경기에는 같은 memberId의 Bet이 존재하지 않으므로, 한 경기의 Bet들은 서로 락 경쟁을 하지 않는다. 예외 상황이 발생하면 해당 트랜잭션을 롤백하여 락을 반납하고, 해당 Bet의 트랜잭션만 다시 시도한다.
 - 동시에 여러 경기가 종료되면 한 회원의 데이터를 여러 정산이 동시에 수정할 수 있으므로, 회원 데이터에 대한 접근은 락으로 제한한다. 속도가 느려지더라도 데이터의 정합성을 우선한다.
-- BetStatus는 조회 후 판단하지 않고 조건부 UPDATE로 변경한다. 확인과 변경 사이에 다른 정산(이벤트 또는 보정)이 개입할 수 없도록 하여 이중 지급을 방지한다. CoinTransaction의 `(betId, pointReason)` UNIQUE 제약은 이를 보완하는 마지막 방어선이다.
+- BetStatus는 조회 후 판단하지 않고 조건부 UPDATE로 변경한다. 확인과 변경 사이에 다른 정산(이벤트 또는 보정)이 개입할 수 없도록 하여 이중 지급을 방지한다. CoinTransaction의 `(betId, coinReason)` UNIQUE 제약은 이를 보완하는 마지막 방어선이다.
 - 경기 전체의 원자성은 보장하지 않는다. 일부 Bet만 정산된 중간 상태는 각 Bet 처리의 멱등성과 보정 스캔으로 최종 정합성에 수렴시킨다.
 - **(변경)** 정산 시작: 매치 시스템의 `MatchFinalizedEvent`(FINAL 확정 커밋 후)와 `MatchCanceledEvent`를 받아 정산 전용 스레드에서 실행한다.
 
@@ -320,7 +320,7 @@ sequenceDiagram
 - 베팅 생성 로직의 전용 큐 처리(경합이나 불일치가 확인될 때)
 - 플레이어 등급에 따른 최대 베팅액 적용
 - 베팅 수정 도메인 분리
-- 코인 획득 방법 (2026-12-30 결정): 신규 회원은 0코인으로 시작하고, 추후 미션 등으로 얻는다. 가입 보너스는 주지 않는다. 그 전까지 베팅 검증은 테스트에서 코인을 직접 넣어 진행한다
+- 코인 획득 방법 (2026-12-30 결정): 신규 회원은 0코인으로 시작하고, 미션 보상으로 얻는다. 가입 시 자동 지급은 하지 않는다. 2026-12-31 구현 ([미션 시스템](../Mission/MissionSystemDesign.md))
     - 자동 테스트: `NewMemberBetIntegrationTest` (구글 로그인 → 가입 → 0코인 `LACK_COIN` → 지급 → 베팅 → 정산, 실제 MySQL)
     - 가상 환경: `statsapi-sim/e2e/grant_coin.py`로 지급. 2026-12-30 실제 앱에서 가입 → `LACK_COIN` → 1000 지급 → 600 베팅 → 잔액 400 확인
 - **(변경: 추가)** FAILED Bet 수동 처리 도구(관리자 API 또는 운영 스크립트)

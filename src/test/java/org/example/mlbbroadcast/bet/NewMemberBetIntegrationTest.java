@@ -4,7 +4,7 @@ import com.mlbbroadcast.bet.BetStatus;
 import com.mlbbroadcast.bet.dto.BetResponse;
 import com.mlbbroadcast.bet.dto.PlaceBetRequest;
 import com.mlbbroadcast.coin.CoinTransaction;
-import com.mlbbroadcast.coin.PointReason;
+import com.mlbbroadcast.coin.CoinReason;
 import com.mlbbroadcast.common.Side;
 import com.mlbbroadcast.configuration.AuthProperties;
 import com.mlbbroadcast.configuration.BusinessException;
@@ -66,7 +66,7 @@ class NewMemberBetIntegrationTest extends AbstractBetDatabaseTest {
     //잔액과 기록을 한 트랜잭션에서 함께 변경 (statsapi-sim/e2e/grant_coin.py와 같은 방식)
     private void grantCoin(Long memberId, int amount) {
         tx.executeWithoutResult(s -> {
-            coinTransactionRepository.save(coin(memberId, null, PointReason.CHARGE, amount));
+            coinTransactionRepository.save(coin(memberId, null, CoinReason.CHARGE, amount));
             membersRepository.findByIdForUpdate(memberId).orElseThrow().earnCoin(amount);
         });
     }
@@ -113,11 +113,11 @@ class NewMemberBetIntegrationTest extends AbstractBetDatabaseTest {
         assertThat(statusOf(bet.betId())).isEqualTo(BetStatus.WON);
         assertThat(coinOf(memberId)).isEqualTo(1030);
         assertThat(coinTransactionRepository.findAll())
-                .extracting(CoinTransaction::getMemberId, CoinTransaction::getBetId, CoinTransaction::getPointReason, CoinTransaction::getAmount)
+                .extracting(CoinTransaction::getMemberId, CoinTransaction::getBetId, CoinTransaction::getCoinReason, CoinTransaction::getAmount)
                 .containsExactlyInAnyOrder(
-                        tuple(memberId, null, PointReason.CHARGE, 1000),
-                        tuple(memberId, bet.betId(), PointReason.BET_PLACED, -600),
-                        tuple(memberId, bet.betId(), PointReason.BET_REWARD, 630));
+                        tuple(memberId, null, CoinReason.CHARGE, 1000),
+                        tuple(memberId, bet.betId(), CoinReason.BET_PLACED, -600),
+                        tuple(memberId, bet.betId(), CoinReason.BET_REWARD, 630));
         assertLedgerConsistent();
     }
 

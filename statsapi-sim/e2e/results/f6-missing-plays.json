@@ -8,8 +8,8 @@
     "SIM_FAULT_DURATION_SEC": "163",
     "statusCheckSec": 60
   },
-  "startedAt": "2026-12-30T06:59:24.384643+00:00",
-  "liveLagSec": 2.9,
+  "startedAt": "2026-12-31T10:59:11.042521+00:00",
+  "liveLagSec": 2.4,
   "invariants": {
     "1. 잔액 = 거래 합계": [],
     "2. 종료 경기에 PENDING/ERROR 없음": [],
@@ -26,7 +26,7 @@
       "item": "베팅",
       "name": "시작 전 베팅 시간 확보",
       "pass": true,
-      "detail": "84초",
+      "detail": "94초",
       "causeIfFail": null
     },
     {
@@ -113,7 +113,7 @@
       "item": "오류 중",
       "name": "LIVE 유지 / PENDING 6건 / 지급·환불·정산 0건 / ended_time 없음",
       "pass": true,
-      "detail": "74회 확인, 위반 0회 []",
+      "detail": "75회 확인, 위반 0회 []",
       "causeIfFail": null
     },
     {
@@ -127,7 +127,7 @@
       "item": "복구",
       "name": "복구 이후 FINAL (0~120초)",
       "pass": true,
-      "detail": "복구 +6.3초",
+      "detail": "복구 +5.4초",
       "causeIfFail": null
     },
     {

@@ -7,7 +7,7 @@ import com.mlbbroadcast.bet.dto.PlaceBetRequest;
 import com.mlbbroadcast.bet.settlement.BetSettlement;
 import com.mlbbroadcast.bet.settlement.BetSettlementService;
 import com.mlbbroadcast.coin.CoinTransaction;
-import com.mlbbroadcast.coin.PointReason;
+import com.mlbbroadcast.coin.CoinReason;
 import com.mlbbroadcast.common.Side;
 import com.mlbbroadcast.configuration.BusinessException;
 import com.mlbbroadcast.configuration.ErrorCode;
@@ -50,11 +50,11 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
     class Schema {
 
         @Test
-        @DisplayName("V1(기준 스키마), V2(베팅 정합성 제약), V3(타석 설명 TEXT), V4(이벤트 설명 TEXT), V5(경기 UNIQUE 변경)가 모두 성공 적용되고, 엔티티 매핑과 일치(ddl-auto=validate로 컨텍스트 기동)")
+        @DisplayName("V1(기준 스키마), V2(베팅 정합성 제약), V3(타석 설명 TEXT), V4(이벤트 설명 TEXT), V5(경기 UNIQUE 변경), V6(미션)가 모두 성공 적용되고, 엔티티 매핑과 일치(ddl-auto=validate로 컨텍스트 기동)")
         void migrationsApplied() {
             List<Map<String, Object>> history = jdbc.queryForList(
                     "SELECT version, success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank");
-            assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2", "3", "4", "5");
+            assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2", "3", "4", "5", "6");
             assertThat(history).allSatisfy(row -> assertThat(((Number) toNumber(row.get("success"))).intValue()).isEqualTo(1));
         }
 
@@ -67,6 +67,8 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
             assertThat(uniques).contains(
                     "bet.uk_bet_member_match",
                     "coin_transaction.uk_coin_transaction_bet_reason",
+                    "coin_transaction.uk_coin_transaction_mission_log",
+                    "mission_log.uk_mission_log_member_mission_period",
                     "bet_settlement.uk_bet_settlement_match");
         }
 
@@ -95,7 +97,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
                     .containsEntry(ErrorCode.BET_ALREADY_PLACED, (long) THREADS - 1);
             assertThat(betRepository.findAll()).hasSize(1);
             assertThat(coinOf(memberId)).isEqualTo(9_000);
-            assertThat(transactions(memberId, PointReason.BET_PLACED)).hasSize(1);
+            assertThat(transactions(memberId, CoinReason.BET_PLACED)).hasSize(1);
             assertLedgerConsistent();
         }
 
@@ -162,10 +164,10 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
             for (int i = 0; i < memberIds.size(); i++) {
                 Long memberId = memberIds.get(i);
                 if (i < 4) {
-                    assertThat(transactions(memberId, PointReason.BET_REWARD)).hasSize(1);
+                    assertThat(transactions(memberId, CoinReason.BET_REWARD)).hasSize(1);
                     assertThat(coinOf(memberId)).isEqualTo(10_000 - 1_000 + payout);
                 } else {
-                    assertThat(transactions(memberId, PointReason.BET_REWARD)).isEmpty();
+                    assertThat(transactions(memberId, CoinReason.BET_REWARD)).isEmpty();
                     assertThat(coinOf(memberId)).isEqualTo(9_000);
                 }
             }
@@ -191,7 +193,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
             assertThat(failures(outcomes)).isEmpty();
             for (Long memberId : memberIds) {
                 assertThat(coinOf(memberId)).isEqualTo(3_000);
-                assertThat(transactions(memberId, PointReason.BET_REFUND)).hasSize(1);
+                assertThat(transactions(memberId, CoinReason.BET_REFUND)).hasSize(1);
             }
             assertThat(betRepository.findAll()).extracting(Bet::getStatus).containsOnly(BetStatus.CANCELED);
             assertThat(settlementRepository.findAll()).isEmpty(); //취소는 배율 계산 없음
@@ -245,18 +247,18 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
         }
 
         @Test
-        @DisplayName("UNIQUE(bet_id, point_reason): 같은 Bet의 같은 사유 기록은 한 번만 (bet_id가 NULL인 기록은 제약 대상 아님)")
+        @DisplayName("UNIQUE(bet_id, coin_reason): 같은 Bet의 같은 사유 기록은 한 번만 (bet_id가 NULL인 기록은 제약 대상 아님)")
         void coinTransactionUniqueConstraint() {
             Long memberId = member(1_000);
-            coinTransactionRepository.saveAndFlush(coin(memberId, 99L, PointReason.BET_REWARD, 100));
+            coinTransactionRepository.saveAndFlush(coin(memberId, 99L, CoinReason.BET_REWARD, 100));
 
-            assertThatThrownBy(() -> coinTransactionRepository.saveAndFlush(coin(memberId, 99L, PointReason.BET_REWARD, 100)))
+            assertThatThrownBy(() -> coinTransactionRepository.saveAndFlush(coin(memberId, 99L, CoinReason.BET_REWARD, 100)))
                     .isInstanceOf(DataIntegrityViolationException.class);
             //같은 Bet이라도 사유가 다르면 허용
-            coinTransactionRepository.saveAndFlush(coin(memberId, 99L, PointReason.BET_REFUND, 100));
+            coinTransactionRepository.saveAndFlush(coin(memberId, 99L, CoinReason.BET_REFUND, 100));
             //bet_id NULL은 여러 건 허용 (가입 보너스/충전)
-            coinTransactionRepository.saveAndFlush(coin(memberId, null, PointReason.CHARGE, 1));
-            coinTransactionRepository.saveAndFlush(coin(memberId, null, PointReason.CHARGE, 1));
+            coinTransactionRepository.saveAndFlush(coin(memberId, null, CoinReason.CHARGE, 1));
+            coinTransactionRepository.saveAndFlush(coin(memberId, null, CoinReason.CHARGE, 1));
         }
 
         @Test
@@ -307,13 +309,13 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
             //다음 Bet id(AUTO_INCREMENT)를 알아낸 뒤, 그 id로 BET_PLACED 기록을 미리 넣어 spendForBet의 UNIQUE 위반을 유도
             Long probeId = betRepository.saveAndFlush(newBet(scheduledMatch(), memberId, 100, Side.HOME)).getId();
             betRepository.deleteById(probeId);
-            coinTransactionRepository.saveAndFlush(coin(memberId, probeId + 1, PointReason.BET_PLACED, 0));
+            coinTransactionRepository.saveAndFlush(coin(memberId, probeId + 1, CoinReason.BET_PLACED, 0));
 
             assertThatThrownBy(() -> betService.placeBet(memberId, new PlaceBetRequest(matchId, Side.HOME, 500)))
                     .isInstanceOf(BusinessException.class);
 
             assertThat(betRepository.findAll()).as("Bet INSERT 롤백").isEmpty();
-            assertThat(transactions(memberId, PointReason.BET_PLACED)).extracting(CoinTransaction::getAmount).containsExactly(0);
+            assertThat(transactions(memberId, CoinReason.BET_PLACED)).extracting(CoinTransaction::getAmount).containsExactly(0);
             assertThat(coinOf(memberId)).as("잔액 변경 롤백").isEqualTo(1_000);
         }
     }
@@ -363,7 +365,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
             settlementService.settleMatch(matchId, false);
 
             assertThat(settlementRepository.findAll()).hasSize(1);
-            assertThat(transactions(a, PointReason.BET_REWARD)).extracting(CoinTransaction::getAmount).containsExactly(1_050);
+            assertThat(transactions(a, CoinReason.BET_REWARD)).extracting(CoinTransaction::getAmount).containsExactly(1_050);
         }
 
         @Test
@@ -379,7 +381,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
 
             assertThat(result.failedBetIds()).isEmpty();
             assertThat(statusOf(betId)).isEqualTo(BetStatus.WON);
-            assertThat(transactions(memberId, PointReason.BET_REWARD)).hasSize(1);
+            assertThat(transactions(memberId, CoinReason.BET_REWARD)).hasSize(1);
             assertThat(coinOf(memberId)).isEqualTo(5_000 - 1_000 + 1_050);
             assertLedgerConsistent();
         }
@@ -398,7 +400,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
 
             assertThat(result.failedBetIds()).containsExactly(betId);
             assertThat(statusOf(betId)).isEqualTo(BetStatus.PENDING);
-            assertThat(transactions(memberId, PointReason.BET_REWARD)).extracting(CoinTransaction::getAmount).containsExactly(999);
+            assertThat(transactions(memberId, CoinReason.BET_REWARD)).extracting(CoinTransaction::getAmount).containsExactly(999);
             assertThat(coinOf(memberId)).isEqualTo(before);
         }
     }
@@ -432,7 +434,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
             scanService.scan();
 
             assertThat(statusOf(lockedBet)).isEqualTo(BetStatus.WON);
-            assertThat(transactions(locked, PointReason.BET_REWARD)).hasSize(1);
+            assertThat(transactions(locked, CoinReason.BET_REWARD)).hasSize(1);
             assertThat(coinOf(locked)).isEqualTo(4_000 + 1_050);
             assertLedgerConsistent();
         }
@@ -452,7 +454,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
 
             settlementService.settleMatch(matchId, false);
             assertThat(statusOf(betId)).isEqualTo(BetStatus.ERROR);
-            assertThat(transactions(memberId, PointReason.BET_REWARD)).isEmpty();
+            assertThat(transactions(memberId, CoinReason.BET_REWARD)).isEmpty();
 
             settlementService.settleMatch(matchId, true);
             assertThat(statusOf(betId)).isEqualTo(BetStatus.WON);
@@ -478,7 +480,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
 
             scanService.scan(); //락이 풀려도 FAILED는 보정 대상이 아님
             assertThat(statusOf(betId)).isEqualTo(BetStatus.FAILED);
-            assertThat(transactions(memberId, PointReason.BET_REWARD)).isEmpty();
+            assertThat(transactions(memberId, CoinReason.BET_REWARD)).isEmpty();
             assertThat(coinOf(memberId)).isEqualTo(4_000);
             assertLedgerConsistent();
         }
@@ -490,7 +492,7 @@ class BetDatabaseIntegrationTest extends AbstractBetDatabaseTest {
     private void simulateRewardWithoutStatus(Long memberId, Long betId, int amount) {
         tx.executeWithoutResult(s -> {
             Members member = membersRepository.findByIdForUpdate(memberId).orElseThrow();
-            coinTransactionRepository.saveAndFlush(coin(memberId, betId, PointReason.BET_REWARD, amount));
+            coinTransactionRepository.saveAndFlush(coin(memberId, betId, CoinReason.BET_REWARD, amount));
             member.earnCoin(amount);
         });
     }

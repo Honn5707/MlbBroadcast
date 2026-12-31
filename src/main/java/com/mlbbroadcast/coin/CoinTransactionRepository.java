@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface CoinTransactionRepository extends JpaRepository<CoinTransaction, Long> {
 
-    Optional<CoinTransaction> findByBetIdAndPointReason(Long betId, PointReason pointReason);
+    Optional<CoinTransaction> findByBetIdAndCoinReason(Long betId, CoinReason coinReason);
 }

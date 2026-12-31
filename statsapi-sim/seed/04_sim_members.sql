@@ -12,7 +12,7 @@ INSERT INTO members (id, provider_id, provider_type, nickname, created_at, coin_
  (8, 'sim-member-8', 'GOOGLE', 'sim-8', '2026-12-01 00:00:00.000000', 10000),
  (9, 'sim-member-9', 'GOOGLE', 'sim-9', '2026-12-01 00:00:00.000000', 10000);
 
-INSERT INTO coin_transaction (member_id, point_reason, amount, created_at, bet_id) VALUES
+INSERT INTO coin_transaction (member_id, coin_reason, amount, created_at, bet_id) VALUES
  (1, 'CHARGE', 10000, '2026-12-01 00:00:00.000000', NULL),
  (2, 'CHARGE', 10000, '2026-12-01 00:00:00.000000', NULL),
  (3, 'CHARGE', 5000,  '2026-12-01 00:00:00.000000', NULL),

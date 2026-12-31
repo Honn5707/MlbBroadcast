@@ -11,7 +11,7 @@ import com.mlbbroadcast.bet.settlement.BetSettlementRepository;
 import com.mlbbroadcast.bet.settlement.BetSettlementService;
 import com.mlbbroadcast.coin.CoinTransaction;
 import com.mlbbroadcast.coin.CoinTransactionRepository;
-import com.mlbbroadcast.coin.PointReason;
+import com.mlbbroadcast.coin.CoinReason;
 import com.mlbbroadcast.common.Side;
 import com.mlbbroadcast.configuration.BusinessException;
 import com.mlbbroadcast.configuration.ErrorCode;
@@ -131,10 +131,10 @@ abstract class AbstractBetDatabaseTest {
         for (Bet bet : betRepository.findAll()) {
             List<CoinTransaction> records = all.stream().filter(t -> bet.getId().equals(t.getBetId())).toList();
             assertThat(records).as("bet %d BET_PLACED", bet.getId())
-                    .filteredOn(t -> t.getPointReason() == PointReason.BET_PLACED)
+                    .filteredOn(t -> t.getCoinReason() == CoinReason.BET_PLACED)
                     .extracting(CoinTransaction::getAmount).containsExactly(-bet.getAmount());
-            List<CoinTransaction> rewards = records.stream().filter(t -> t.getPointReason() == PointReason.BET_REWARD).toList();
-            List<CoinTransaction> refunds = records.stream().filter(t -> t.getPointReason() == PointReason.BET_REFUND).toList();
+            List<CoinTransaction> rewards = records.stream().filter(t -> t.getCoinReason() == CoinReason.BET_REWARD).toList();
+            List<CoinTransaction> refunds = records.stream().filter(t -> t.getCoinReason() == CoinReason.BET_REFUND).toList();
             switch (bet.getStatus()) {
                 case WON -> {
                     BigDecimal odds = settlementRepository.findByMatchId(bet.getMatchId()).orElseThrow().getOdds();
@@ -258,7 +258,7 @@ abstract class AbstractBetDatabaseTest {
                     .nickname("it" + n + "-" + System.nanoTime()).createdAt(NOW_UTC).build();
             ReflectionTestUtils.setField(member, "coinRemain", coin);
             Long id = membersRepository.save(member).getId();
-            coinTransactionRepository.save(coin(id, null, PointReason.CHARGE, coin));
+            coinTransactionRepository.save(coin(id, null, CoinReason.CHARGE, coin));
             return id;
         });
     }
@@ -295,17 +295,17 @@ abstract class AbstractBetDatabaseTest {
         return betRepository.findById(betId).orElseThrow().getStatus();
     }
 
-    List<CoinTransaction> transactions(Long memberId, PointReason reason) {
+    List<CoinTransaction> transactions(Long memberId, CoinReason reason) {
         return coinTransactionRepository.findAll().stream()
-                .filter(t -> t.getMemberId().equals(memberId) && t.getPointReason() == reason).toList();
+                .filter(t -> t.getMemberId().equals(memberId) && t.getCoinReason() == reason).toList();
     }
 
     static Bet newBet(Long matchId, Long memberId, int amount, Side side) {
         return Bet.builder().matchId(matchId).memberId(memberId).amount(amount).betSide(side).createdAt(NOW_UTC).build();
     }
 
-    static CoinTransaction coin(Long memberId, Long betId, PointReason reason, int amount) {
-        return CoinTransaction.builder().memberId(memberId).betId(betId).pointReason(reason).amount(amount).createdAt(NOW_UTC).build();
+    static CoinTransaction coin(Long memberId, Long betId, CoinReason reason, int amount) {
+        return CoinTransaction.builder().memberId(memberId).betId(betId).coinReason(reason).amount(amount).createdAt(NOW_UTC).build();
     }
 
     static BetSettlement settlement(Long matchId, BigDecimal odds) {
